@@ -1,0 +1,16 @@
+# Git & 仓库配置
+.git
+.github
+.gitignore
+.npmignore
+
+# 系统与编辑器文件
+.DS_Store
+.idea
+.vscode
+*.log
+*.zip
+*.bak
+
+# 本地工作流文档（发布至 npm 时可保持包体积轻量）
+PORTING_DESIGN.md

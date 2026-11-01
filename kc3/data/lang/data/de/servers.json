@@ -1,0 +1,62 @@
+{
+	"w01y.kancolle-server.com": {
+		"name": "Yokosuka Marinestützpunkt"
+	},
+	"w02k.kancolle-server.com": {
+		"name": "Kure Marinestützpunkt"
+	},
+	"w03s.kancolle-server.com": {
+		"name": "Sasebo Marinestützpunkt"
+	},
+	"w04m.kancolle-server.com": {
+		"name": "Maizuru Marinestützpunkt"
+	},
+	"w05o.kancolle-server.com": {
+		"name": "Ōminato Wachbezirk"
+	},
+	"w06t.kancolle-server.com": {
+		"name": "Truk Ankerplatz"
+	},
+	"w07l.kancolle-server.com": {
+		"name": "Lingga Ankerplatz"
+	},
+	"w08r.kancolle-server.com": {
+		"name": "Rabaul Stützpunkt"
+	},
+	"w09s.kancolle-server.com": {
+		"name": "Shortland Ankerplatz"
+	},
+	"w10b.kancolle-server.com": {
+		"name": "Buin Stützpunkt"
+	},
+	"w11t.kancolle-server.com": {
+		"name": "Tawi-Tawi Ankerplatz"
+	},
+	"w12p.kancolle-server.com": {
+		"name": "Palau Ankerplatz"
+	},
+	"w13b.kancolle-server.com": {
+		"name": "Brunei Ankerplatz"
+	},
+	"w14h.kancolle-server.com": {
+		"name": "Hitokappu Bay Stützpunkt"
+	},
+	"w15p.kancolle-server.com": {
+		"name": "Paramushir Ankerplatz"
+	},
+	"w16s.kancolle-server.com": {
+		"name": "Sukumo Bay Ankerplatz"
+	},
+	"w17k.kancolle-server.com": {
+		"name": "Kanoya Stützpunkt"
+	},
+	"w18i.kancolle-server.com": {
+		"name": "Iwagawa Stützpunkt"
+	},
+	"w19s.kancolle-server.com": {
+		"name": "Saiki Bay Ankerplatz"
+	},
+	"w20h.kancolle-server.com": {
+		"name": "Hashirajima Ankerplatz"
+	}
+}

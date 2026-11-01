@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>KC3改改 插件配置与选项</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #171923;
+      color: #e2e8f0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      font-size: 13px;
+    }
+    /* 顶栏 */
+    .header {
+      padding: 10px 18px;
+      background: #1d212c;
+      border-bottom: 1px solid #2d3748;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: bold;
+      font-size: 15px;
+      color: #edf2f7;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      padding: 2px 8px;
+      background: rgba(72, 187, 120, 0.15);
+      color: #68d391;
+      border: 1px solid rgba(72, 187, 120, 0.3);
+      border-radius: 12px;
+      font-weight: normal;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      background: #48bb78;
+      border-radius: 50%;
+      box-shadow: 0 0 6px rgba(72, 187, 120, 0.8);
+    }
+
+    /* 主体布局：左侧分类导航 + 右侧设置内容 */
+    .main-body {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+    .sidebar {
+      width: 175px;
+      background: #141720;
+      border-right: 1px solid #242936;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 8px;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 6px;
+      color: #a0aec0;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover {
+      color: #edf2f7;
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .tab-btn.active {
+      color: #63b3ed;
+      background: rgba(43, 108, 176, 0.25);
+      border-color: rgba(99, 179, 237, 0.35);
+      font-weight: bold;
+    }
+    .tab-icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* 右侧内容面板 */
+    .content-area {
+      flex: 1;
+      padding: 20px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .panel-section {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .panel-section.active {
+      display: flex;
+    }
+
+    .section-header {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 8px;
+      margin-bottom: 4px;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: bold;
+      color: #edf2f7;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-desc {
+      font-size: 12px;
+      color: #718096;
+      margin-top: 3px;
+    }
+
+    /* 设置卡片与表单控件 */
+    .setting-card {
+      background: #1e222e;
+      border: 1px solid #2d3748;
+      border-radius: 6px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .setting-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .setting-label {
+      font-weight: 500;
+      color: #e2e8f0;
+      font-size: 13px;
+    }
+    .setting-hint {
+      font-size: 11px;
+      color: #718096;
+      line-height: 1.4;
+    }
+
+    select {
+      padding: 5px 10px;
+      background: #2d3748;
+      color: #edf2f7;
+      border: 1px solid #4a5568;
+      border-radius: 4px;
+      font-size: 12px;
+      outline: none;
+      cursor: pointer;
+    }
+    select:focus {
+      border-color: #63b3ed;
+    }
+
+    .segmented-group {
+      display: inline-flex;
+      background: #141720;
+      padding: 3px;
+      border-radius: 6px;
+      border: 1px solid #2d3748;
+      gap: 3px;
+    }
+    .segment-btn {
+      padding: 4px 10px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: #a0aec0;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .segment-btn.active {
+      background: #2b6cb0;
+      color: #ffffff;
+      font-weight: bold;
+    }
+
+    /* 开关 switch */
+    .switch-label {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .switch-label input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #4a5568;
+      transition: .2s;
+      border-radius: 22px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .2s;
+      border-radius: 50%;
+    }
+    input:checked + .slider {
+      background-color: #3182ce;
+    }
+    input:checked + .slider:before {
+      transform: translateX(18px);
+    }
+
+    /* 滑块 Range */
+    .range-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+    input[type=range] {
+      flex: 1;
+      cursor: pointer;
+      accent-color: #3182ce;
+    }
+    .range-val {
+      font-size: 12px;
+      font-weight: bold;
+      color: #63b3ed;
+      width: 44px;
+      text-align: right;
+    }
+
+    /* 按钮 */
+    .action-btn {
+      padding: 7px 14px;
+      background: #2d3748;
+      color: #edf2f7;
+      border: 1px solid #4a5568;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+      font-weight: 500;
+    }
+    .action-btn:hover {
+      background: #3b4556;
+      border-color: #63b3ed;
+      color: #ffffff;
+    }
+    .action-btn.primary {
+      background: #2b6cb0;
+      border-color: #3182ce;
+      font-weight: bold;
+    }
+    .action-btn.primary:hover {
+      background: #3182ce;
+    }
+
+    /* 底部通知与完成栏 */
+    .footer {
+      padding: 10px 18px;
+      background: #141720;
+      border-top: 1px solid #242936;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .sync-toast {
+      color: #68d391;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .sync-toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶栏 -->
+  <div class="header">
+    <div class="header-title">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#63b3ed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+      <span>KC3改改 插件配置与选项</span>
+    </div>
+  </div>
+
+  <!-- 主体：左侧多分类导航 + 右侧独立设置内容 -->
+  <div class="main-body">
+    <!-- 左侧分类侧边栏 -->
+    <div class="sidebar">
+      <button class="tab-btn active" data-tab="tab-display">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+        </svg>
+        <span>显示与缩放</span>
+      </button>
+
+      <button class="tab-btn" data-tab="tab-alerts">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+        <span>出击与提醒</span>
+      </button>
+
+      <button class="tab-btn" data-tab="tab-data">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+        </svg>
+        <span>数据与维护</span>
+      </button>
+
+      <button class="tab-btn" data-tab="tab-about">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+        </svg>
+        <span>关于与状态</span>
+      </button>
+    </div>
+
+    <!-- 右侧分类内容区 -->
+    <div class="content-area">
+
+      <!-- 分类 1: 显示与缩放 -->
+      <div class="panel-section active" id="tab-display">
+        <div class="section-header">
+          <div class="section-title">显示模式与自适应缩放</div>
+          <div class="section-desc">定制面板视觉主题、自适应窗口比例、缩放拉伸及排版方向</div>
+        </div>
+
+        <!-- 主题风格 -->
+        <div class="setting-card">
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-label">面板主题风格</span>
+              <span class="setting-hint">选择适合当前屏幕与 POI 主题的视觉配色</span>
+            </div>
+            <select id="sel-theme">
+              <option value="natsuiro">夏色 - 经典默认</option>
+              <option value="murasaki">紫 - 优雅深紫</option>
+              <option value="moonlight">月光 - 炫酷暗黑</option>
+              <option value="plain">极简 - 紧凑轻量</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 缩放适配模式 -->
+        <div class="setting-card">
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-label">缩放适配策略</span>
+              <span class="setting-hint">窗口自适应根据 POI 面板宽高动态调整；自定义缩放支持自由拉伸</span>
+            </div>
+            <div class="segmented-group">
+              <button class="segment-btn active" id="btn-zoom-auto">窗口自适应</button>
+              <button class="segment-btn" id="btn-zoom-custom">自定义缩放</button>
+            </div>
+          </div>
+
+          <!-- 自适应策略 -->
+          <div class="setting-row" id="row-autofit">
+            <div class="setting-info">
+              <span class="setting-label">自适应合成规则</span>
+              <span class="setting-hint">完整包含画面居中无黑边；铺满宽度使界面最饱满</span>
+            </div>
+            <select id="sel-autofit">
+              <option value="contain">完整包含</option>
+              <option value="width">铺满宽度</option>
+            </select>
+          </div>
+
+          <!-- 自定义宽高比例 -->
+          <div id="row-custom-zoom" style="display: none; flex-direction: column; gap: 12px; padding-top: 6px; border-top: 1px dashed rgba(255,255,255,0.06);">
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-label">等比联动控制</span>
+                <span class="setting-hint">开启时调节宽度会自动同步高度</span>
+              </div>
+              <label class="switch-label">
+                <input type="checkbox" id="chk-zoom-lock" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div>
+              <div class="setting-row" style="margin-bottom: 4px;">
+                <span class="setting-label" style="font-size: 12px;">宽度缩放比例</span>
+                <span class="range-val" id="val-zoom-x">100%</span>
+              </div>
+              <div class="range-box">
+                <span style="font-size: 11px; color: #718096;">50%</span>
+                <input type="range" id="rng-zoom-x" min="50" max="200" step="5" value="100">
+                <span style="font-size: 11px; color: #718096;">200%</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="setting-row" style="margin-bottom: 4px;">
+                <span class="setting-label" style="font-size: 12px;">高度缩放比例</span>
+                <span class="range-val" id="val-zoom-y">100%</span>
+              </div>
+              <div class="range-box">
+                <span style="font-size: 11px; color: #718096;">50%</span>
+                <input type="range" id="rng-zoom-y" min="50" max="200" step="5" value="100">
+                <span style="font-size: 11px; color: #718096;">200%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 排版方向 -->
+        <div class="setting-card">
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-label">布局排版方向</span>
+              <span class="setting-hint">自动感应在宽屏切横版、窄屏自动切竖版紧凑排列</span>
+            </div>
+            <select id="sel-orientation">
+              <option value="auto">自动感应</option>
+              <option value="horizontal">强制横版</option>
+              <option value="vertical">强制竖版</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 锁定窗口滚动 -->
+        <div class="setting-card">
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-label">锁定窗口滚动</span>
+              <span class="setting-hint">阻止鼠标滚轮拖动或晃动整个主视口，滚轮仅在内层编成或列表中生效</span>
+            </div>
+            <label class="switch-label">
+              <input type="checkbox" id="chk-lock-scroll" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 分类 2: 出击与提醒 -->
+      <div class="panel-section" id="tab-alerts">
+        <div class="section-header">
+          <div class="section-title">出击安全与提醒通知</div>
+          <div class="section-desc">配置大破进击警报声、远征到达提醒及出击保护参数</div>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-label">出击大破警报声音</span>
+              <span class="setting-hint">出击时舰队若存在大破舰娘播放警报声</span>
+            </div>
+            <label class="switch-label">
+              <input type="checkbox" id="chk-alert-sound" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-label">远征归还提醒</span>
+              <span class="setting-hint">当远征舰队到达返港时触发计时通知与声音提示</span>
+            </div>
+            <label class="switch-label">
+              <input type="checkbox" id="chk-exped-alert" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 分类 3: 数据与维护 -->
+      <div class="panel-section" id="tab-data">
+        <div class="section-header">
+          <div class="section-title">数据同步与面板维护</div>
+          <div class="section-desc">主动从 POI Redux Store 补全母港，重新加载内嵌视口或恢复默认配置</div>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-label">立即同步母港数据</span>
+              <span class="setting-hint">游戏已经先于插件启动时，点击可立刻从 POI 全局 Redux Store 逆向同步舰娘与资材数据</span>
+            </div>
+            <button class="action-btn" id="btn-sync-data">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#68d391" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+              </svg>
+              <span>立即同步</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-label">重新加载监控面板</span>
+              <span class="setting-hint">一键无损重新载入内嵌 DevTools iframe 视图</span>
+            </div>
+            <button class="action-btn" id="btn-reload-panel">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#63b3ed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+              <span>重新载入</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-label">恢复默认显示配置</span>
+              <span class="setting-hint">将缩放模式恢复为自适应、排版设为自动感应、开启滚动锁定</span>
+            </div>
+            <button class="action-btn" id="btn-reset-defaults">
+              <span>恢复默认值</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 分类 4: 关于与状态 -->
+      <div class="panel-section" id="tab-about">
+        <div class="section-header">
+          <div class="section-title">关于与运行状态</div>
+          <div class="section-desc">KC3改改 POI 移植版架构信息与组件状态</div>
+        </div>
+
+        <div class="setting-card">
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div class="setting-row">
+              <span style="color: #a0aec0;">插件名称</span>
+              <span style="font-weight: bold; color: #63b3ed;">KC3改改 (1.0.0)</span>
+            </div>
+            <div class="setting-row">
+              <span style="color: #a0aec0;">KC3Kai 核心版本</span>
+              <span>35.8.2</span>
+            </div>
+            <div class="setting-row">
+              <span style="color: #a0aec0;">KCSAPI 网络链路</span>
+              <span style="color: #68d391; font-weight: 500;">● 自动转接</span>
+            </div>
+            <div class="setting-row">
+              <span style="color: #a0aec0;">插件作者</span>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <a href="https://github.com/KC3Kai/KC3Kai" target="_blank" rel="noopener noreferrer" style="color: #63b3ed; text-decoration: none;">KC3改原作者</a>
+                <span style="color: #4a5568;">/</span>
+                <a href="https://github.com/88lin" target="_blank" rel="noopener noreferrer" style="color: #68d391; text-decoration: none;">泉浅漪</a>
+              </div>
+            </div>
+            <div class="setting-row">
+              <span style="color: #a0aec0;">开源主页</span>
+              <a href="https://github.com/88lin/poi-plugin-kc3kaikai" target="_blank" rel="noopener noreferrer" style="color: #63b3ed; text-decoration: none;">GitHub 仓库</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-label">KC3 战略室</span>
+              <span class="setting-hint">打开独立战略室窗口</span>
+            </div>
+            <button class="action-btn primary" id="btn-open-strategy">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+              </svg>
+              <span>打开战略室</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 底部状态条 -->
+  <div class="footer">
+    <div class="sync-toast" id="toast-indicator">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#68d391" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+      <span>设置已实时同步并生效</span>
+    </div>
+
+    <button class="action-btn primary" id="btn-close-window">
+      完成并关闭
+    </button>
+  </div>
+
+  <script>
+    (function() {
+      const busChannel = typeof BroadcastChannel !== 'undefined'
+        ? new BroadcastChannel('kc3-poi-message-bus')
+        : null;
+
+      // 1. 分类 Tab 切换交互
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const sections = document.querySelectorAll('.panel-section');
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          tabBtns.forEach(b => b.classList.remove('active'));
+          sections.forEach(s => s.classList.remove('active'));
+          btn.classList.add('active');
+          const target = btn.getAttribute('data-tab');
+          const panel = document.getElementById(target);
+          if (panel) panel.classList.add('active');
+        });
+      });
+
+      // 2. 读取当前持久化设置
+      function loadSettings() {
+        let s = {};
+        try {
+          const raw = localStorage.getItem('kc3_poi_plugin_settings');
+          if (raw) s = JSON.parse(raw);
+        } catch (_) {}
+
+        let kc3cfg = {};
+        try {
+          kc3cfg = JSON.parse(localStorage.getItem('config') || '{}');
+        } catch (_) {}
+
+        return {
+          theme: localStorage.getItem('kc3_preferred_theme') || s.theme || 'natsuiro',
+          zoomMode: s.zoomMode || 'auto',
+          autoFitMode: s.autoFitMode || 'contain',
+          orientationLock: s.orientationLock || 'auto',
+          customZoomX: s.customZoomX || s.customZoom || 100,
+          customZoomY: s.customZoomY || s.customZoom || 100,
+          zoomRatioLocked: s.zoomRatioLocked !== undefined ? s.zoomRatioLocked : true,
+          lockScroll: s.lockScroll !== undefined ? s.lockScroll : true,
+          alertSoundEnabled: s.alertSoundEnabled !== undefined ? s.alertSoundEnabled : (kc3cfg.alert_taiha !== undefined ? !!kc3cfg.alert_taiha : true),
+        };
+      }
+
+      let state = loadSettings();
+
+      // Toast 动画
+      let toastTimer = null;
+      function showToast() {
+        const toast = document.getElementById('toast-indicator');
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('show');
+        }, 1500);
+      }
+
+      // 广播设置变化
+      function persistAndBroadcast(partial) {
+        Object.assign(state, partial);
+        localStorage.setItem('kc3_preferred_theme', state.theme);
+        localStorage.setItem('kc3_poi_plugin_settings', JSON.stringify(state));
+
+        // 同步更新 KC3 config
+        if (partial.alertSoundEnabled !== undefined) {
+          try {
+            const cfg = JSON.parse(localStorage.getItem('config') || '{}');
+            cfg.alert_taiha = !!partial.alertSoundEnabled;
+            cfg.alert_taiha_sound = !!partial.alertSoundEnabled;
+            localStorage.setItem('config', JSON.stringify(cfg));
+            window.dispatchEvent(new StorageEvent('storage', {
+              key: 'config',
+              newValue: JSON.stringify(cfg)
+            }));
+          } catch (_) {}
+        }
+
+        // 跨窗口广播
+        if (busChannel) {
+          busChannel.postMessage({
+            type: 'KC3_SETTINGS_CHANGED',
+            settings: state
+          });
+        }
+        showToast();
+      }
+
+      // 3. 绑定 UI 表单控件
+      const selTheme = document.getElementById('sel-theme');
+      const btnZoomAuto = document.getElementById('btn-zoom-auto');
+      const btnZoomCustom = document.getElementById('btn-zoom-custom');
+      const rowAutofit = document.getElementById('row-autofit');
+      const selAutofit = document.getElementById('sel-autofit');
+      const rowCustomZoom = document.getElementById('row-custom-zoom');
+      const chkZoomLock = document.getElementById('chk-zoom-lock');
+      const rngZoomX = document.getElementById('rng-zoom-x');
+      const rngZoomY = document.getElementById('rng-zoom-y');
+      const valZoomX = document.getElementById('val-zoom-x');
+      const valZoomY = document.getElementById('val-zoom-y');
+      const selOrientation = document.getElementById('sel-orientation');
+      const chkLockScroll = document.getElementById('chk-lock-scroll');
+      const chkAlertSound = document.getElementById('chk-alert-sound');
+
+      function syncUIFromState() {
+        selTheme.value = state.theme;
+
+        if (state.zoomMode === 'auto') {
+          btnZoomAuto.classList.add('active');
+          btnZoomCustom.classList.remove('active');
+          rowAutofit.style.display = 'flex';
+          rowCustomZoom.style.display = 'none';
+        } else {
+          btnZoomAuto.classList.remove('active');
+          btnZoomCustom.classList.add('active');
+          rowAutofit.style.display = 'none';
+          rowCustomZoom.style.display = 'flex';
+        }
+
+        selAutofit.value = state.autoFitMode;
+        chkZoomLock.checked = state.zoomRatioLocked;
+
+        rngZoomX.value = state.customZoomX;
+        valZoomX.textContent = state.customZoomX + '%';
+        rngZoomY.value = state.customZoomY;
+        valZoomY.textContent = state.customZoomY + '%';
+
+        selOrientation.value = state.orientationLock;
+        chkLockScroll.checked = state.lockScroll;
+        chkAlertSound.checked = state.alertSoundEnabled;
+      }
+
+      syncUIFromState();
+
+      // 事件监听
+      selTheme.addEventListener('change', (e) => {
+        persistAndBroadcast({ theme: e.target.value });
+      });
+
+      btnZoomAuto.addEventListener('click', () => {
+        persistAndBroadcast({ zoomMode: 'auto' });
+        syncUIFromState();
+      });
+
+      btnZoomCustom.addEventListener('click', () => {
+        persistAndBroadcast({ zoomMode: 'custom' });
+        syncUIFromState();
+      });
+
+      selAutofit.addEventListener('change', (e) => {
+        persistAndBroadcast({ autoFitMode: e.target.value });
+      });
+
+      chkZoomLock.addEventListener('change', (e) => {
+        persistAndBroadcast({ zoomRatioLocked: e.target.checked });
+      });
+
+      rngZoomX.addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        valZoomX.textContent = val + '%';
+        if (state.zoomRatioLocked) {
+          rngZoomY.value = val;
+          valZoomY.textContent = val + '%';
+          persistAndBroadcast({ customZoomX: val, customZoomY: val });
+        } else {
+          persistAndBroadcast({ customZoomX: val });
+        }
+      });
+
+      rngZoomY.addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        valZoomY.textContent = val + '%';
+        if (state.zoomRatioLocked) {
+          rngZoomX.value = val;
+          valZoomX.textContent = val + '%';
+          persistAndBroadcast({ customZoomX: val, customZoomY: val });
+        } else {
+          persistAndBroadcast({ customZoomY: val });
+        }
+      });
+
+      selOrientation.addEventListener('change', (e) => {
+        persistAndBroadcast({ orientationLock: e.target.value });
+      });
+
+      chkLockScroll.addEventListener('change', (e) => {
+        persistAndBroadcast({ lockScroll: e.target.checked });
+      });
+
+      chkAlertSound.addEventListener('change', (e) => {
+        persistAndBroadcast({ alertSoundEnabled: e.target.checked });
+      });
+
+      // 动作按钮
+      document.getElementById('btn-sync-data').addEventListener('click', () => {
+        if (busChannel) busChannel.postMessage({ type: 'KC3_ACTION', action: 'syncData' });
+        showToast();
+      });
+
+      document.getElementById('btn-reload-panel').addEventListener('click', () => {
+        if (busChannel) busChannel.postMessage({ type: 'KC3_ACTION', action: 'reloadPanel' });
+        showToast();
+      });
+
+      document.getElementById('btn-reset-defaults').addEventListener('click', () => {
+        persistAndBroadcast({
+          theme: 'natsuiro',
+          zoomMode: 'auto',
+          autoFitMode: 'contain',
+          orientationLock: 'auto',
+          customZoomX: 100,
+          customZoomY: 100,
+          zoomRatioLocked: true,
+          lockScroll: true,
+          alertSoundEnabled: true,
+        });
+        syncUIFromState();
+      });
+
+      document.getElementById('btn-open-strategy').addEventListener('click', () => {
+        window.open('../strategy/strategy.html', 'kc3_strategy_room');
+      });
+
+      document.getElementById('btn-close-window').addEventListener('click', () => {
+        window.close();
+      });
+    })();
+  </script>
+</body>
+</html>

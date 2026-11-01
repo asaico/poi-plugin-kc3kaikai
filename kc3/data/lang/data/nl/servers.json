@@ -1,0 +1,62 @@
+{
+	"w01y.kancolle-server.com": {
+		"name": "Yokosuka Naval District"
+	},
+	"w02k.kancolle-server.com": {
+		"name": "Kure Naval District"
+	},
+	"w03s.kancolle-server.com": {
+		"name": "Sasebo Naval District"
+	},
+	"w04m.kancolle-server.com": {
+		"name": "Maizuru Naval District"
+	},
+	"w05o.kancolle-server.com": {
+		"name": "Ominato Guard District"
+	},
+	"w06t.kancolle-server.com": {
+		"name": "Truk Anchorage"
+	},
+	"w07l.kancolle-server.com": {
+		"name": "Lingga Anchorage"
+	},
+	"w08r.kancolle-server.com": {
+		"name": "Rabaul Naval Base"
+	},
+	"w09s.kancolle-server.com": {
+		"name": "Shortland Anchorage"
+	},
+	"w10b.kancolle-server.com": {
+		"name": "Buin Naval Base"
+	},
+	"w11t.kancolle-server.com": {
+		"name": "Tawi-Tawi Anchorage"
+	},
+	"w12p.kancolle-server.com": {
+		"name": "Palau Anchorage"
+	},
+	"w13b.kancolle-server.com": {
+		"name": "Brunei Anchorage"
+	},
+	"w14h.kancolle-server.com": {
+		"name": "Hitokappu Bay Anchorage"
+	},
+	"w15p.kancolle-server.com": {
+		"name": "Paramushir Anchorage"
+	},
+	"w16s.kancolle-server.com": {
+		"name": "Sukumo Bay Anchorage"
+	},
+	"w17k.kancolle-server.com": {
+		"name": "Kanoya Airfield"
+	},
+	"w18i.kancolle-server.com": {
+		"name": "Iwagawa Airfield"
+	},
+	"w19s.kancolle-server.com": {
+		"name": "Saiki Bay Anchorage"
+	},
+	"w20h.kancolle-server.com": {
+		"name": "Hashirajima Anchorage"
+	}
+}

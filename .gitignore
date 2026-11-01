@@ -1,0 +1,39 @@
+# macOS 系统文件
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# 临时压缩包与备份文件
+*.zip
+*.tar.gz
+*.tgz
+*.bak
+*.tmp
+*.orig
+
+# 日志与缓存
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 编辑器与 IDE
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+*.swo
+
+# Node.js
+node_modules/
+
+# 环境变量与敏感凭据
+.env
+.env.local
+.env.*.local

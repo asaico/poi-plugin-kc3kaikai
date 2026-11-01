@@ -1,0 +1,28 @@
+{
+	"detection" : [
+		["", ""],
+		["OK", "best"],
+		["OK-", "good"],
+		["-", "worst"],
+		["NO", "bad"],
+		["OK+", "good"],
+		["NO+", "bad"]
+	],
+	
+	"airbattle" : [
+		["AP", "", "Paridad Aerea"],
+		["AS+", "best", "Supremacia Aerea"],
+		["AS", "good", "Superioridad Aerea"],
+		["AD", "bad", "Denegación Aerea"],
+		["AI", "worst", "Incapacidad Aerea"]
+	],
+	
+	"engagement" : [
+		["", "", ""],
+		["Prll", "", "Paralelo"],
+		["HdOn", "", "Frontal"],
+		["Gr-T", "good", "T Verde"],
+		["Rd-T", "bad", "T Roja"]
+	]
+	
+}

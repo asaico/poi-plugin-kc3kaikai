@@ -1,0 +1,55 @@
+{
+  "name": "poi-plugin-kc3kaikai",
+  "version": "1.0.0",
+  "description": "KC3改改 (KC3KaiKai) - 舰队Collection POI 全功能助手插件：夏色/紫/月光/极简面板、50+标签页完整战略室、战斗预报、大破拦截",
+  "main": "index.es",
+  "scripts": {
+    "update:data": "node scripts/update-data.js",
+    "pack:check": "npm pack --dry-run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/88lin/poi-plugin-kc3kaikai.git"
+  },
+  "bugs": {
+    "url": "https://github.com/88lin/poi-plugin-kc3kaikai/issues"
+  },
+  "homepage": "https://github.com/88lin/poi-plugin-kc3kaikai#readme",
+  "author": "泉浅漪 & KC3Kai Developers",
+  "contributors": [
+    {
+      "name": "KC3Kai Development Team",
+      "url": "https://github.com/KC3Kai/KC3Kai"
+    },
+    {
+      "name": "泉浅漪",
+      "url": "https://github.com/88lin"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "poi",
+    "kancolle",
+    "poi-plugin",
+    "kc3",
+    "kc3kai",
+    "kc3kaikai",
+    "strategy-room"
+  ],
+  "files": [
+    "index.es",
+    "src/",
+    "kc3/",
+    "scripts/",
+    "README.md",
+    "LICENSE",
+    "UPSTREAM_SYNC_GUIDE.md"
+  ],
+  "poiPlugin": {
+    "name": "KC3改改",
+    "title": "KC3改改",
+    "description": "KC3改改全功能舰队助手：夏色/紫/月光/极简面板、50+标签页完整战略室、战斗预报、大破拦截",
+    "icon": "fa/compass",
+    "priority": 10
+  }
+}

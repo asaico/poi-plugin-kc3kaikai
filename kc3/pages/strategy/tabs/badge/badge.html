@@ -1,0 +1,129 @@
+<div class="page_title">
+	<span class="i18n">KanColleBadgeGenerator</span>
+	<div class="page_help_btn hover"><span>?</span> <span class="i18n">PageCommonHelpTopics</span></div>
+</div>
+
+<!-- HELP TOPICS -->
+<div class="page_help">
+	<div class="help_q">什么是签名档生成器？</div>
+	<div class="help_a">此工具用于将您的提督与舰娘收集数据导出，生成可在论坛或社交媒体展示的专属舰队徽章图片，同时支持与 TsunKit / KCNav 联动。</div>
+	<div class="help_q">我需要担心账号安全吗？</div>
+	<div class="help_a">导出的仅为公开的提督名、等级、舰队与收集进度等展示用数据，绝不包含任何账号密码或敏感鉴权凭证。</div>
+</div>
+
+<!-- CONTENT -->
+<div class="page_padding">
+	<div class="page_section i18n">BadgeIntroTitle</div>
+	<div class="section_body i18n">
+		BadgeIntroDesc
+	</div>
+	<div class="page_section i18n">BadgeDataToInclude</div>
+	<div class="export_box section_body export_parts bscolor2">
+		<form>
+			<div class="export_field">
+				<div class="export_col export_check"><input type="checkbox" id="ep_name" checked></div>
+				<div class="export_col export_name"><label for="ep_name">提督名称</label></div>
+				<div class="export_col export_value"></div>
+				<div class="clear"></div>
+			</div>
+			<div class="export_field">
+				<div class="export_col export_check"><input type="checkbox" id="ep_level" checked></div>
+				<div class="export_col export_name"><label for="ep_level">提督等级</label></div>
+				<div class="export_col export_value"></div>
+				<div class="clear"></div>
+			</div>
+			<div class="export_field">
+				<div class="export_col export_check"><input type="checkbox" id="ep_server" checked></div>
+				<div class="export_col export_name"><label for="ep_server">所属服务器</label></div>
+				<div class="export_col export_value"></div>
+				<div class="clear"></div>
+			</div>
+			<div class="export_field">
+				<div class="export_col export_check"><input type="checkbox" id="ep_current_fleet" checked></div>
+				<div class="export_col export_name"><label for="ep_current_fleet">当前舰队</label></div>
+				<div class="export_col export_value"></div>
+				<div class="clear"></div>
+			</div>
+			<div class="export_field">
+				<div class="export_col export_check"><input type="checkbox" id="ep_k2" checked></div>
+				<div class="export_col export_name"><label for="ep_k2">改二舰娘</label></div>
+				<div class="export_col export_value"></div>
+				<div class="clear"></div>
+			</div>
+			<div class="export_field">
+				<div class="export_col export_check"><input type="checkbox" id="ep_colle" checked></div>
+				<div class="export_col export_name"><label for="ep_colle">舰娘收集</label></div>
+				<div class="export_col export_value"></div>
+				<div class="clear"></div>
+			</div>
+			<div class="export_field">
+				<div class="export_col export_check"><input type="checkbox" id="ep_furniture" checked></div>
+				<div class="export_col export_name"><label for="ep_furniture">提督室家具</label></div>
+				<div class="export_col export_value"></div>
+				<div class="clear"></div>
+			</div>
+		</form>
+	</div>
+	
+	<div class="page_section i18n">BadgeDataSourceTitle</div>
+	<div class="export_box section_body export_method bscolor2">
+		<form>
+			<div id="radio">
+				<div class="method_choice">
+					<div><input type="radio" id="radio_sl" class="hover" name="emethod" value="shiplist"></div>
+					<div><label class="hover" for="radio_sl">从当前在役舰娘列表</label></div>
+				</div>
+				<div class="method_choice">
+					<div><input type="radio" id="radio_pb" class="hover" name="emethod" value="picturebook"></div>
+					<div><label class="hover" for="radio_pb">从游戏内图鉴记录</label></div>
+				</div>
+			</div>
+			<div class="clear"></div>
+			<div class="desc">
+				
+			</div>
+		</form>
+	</div>
+
+	<div class="page_section i18n">BadgeLanguageTitle</div>
+	<div class="export_box section_body export_lang bscolor2">
+		<form>
+			<div id="lang">
+				<label class="lang_choice" for="radio_en">
+					<input type="radio" id="radio_en" class="hover" name="lang" value="en">
+					<span class="hover">English</span>
+				</label>
+				<label class="lang_choice" for="radio_jp">
+					<input type="radio" id="radio_jp" class="hover" name="lang" value="ja">
+					<span class="hover jp_fonts">日本語</span>
+				</label>
+				<label class="lang_choice" for="radio_cn">
+					<input type="radio" id="radio_cn" class="hover" name="lang" value="zh-CN">
+					<span class="hover scn_fonts">简体中文</span>
+				</label>
+				<label class="lang_choice" for="radio_tw">
+					<input type="radio" id="radio_tw" class="hover" name="lang" value="zh-TW">
+					<span class="hover tcn_fonts">繁體中文</span>
+				</label>
+				<div class="clear"></div>
+			</div>
+		</form>
+	</div>
+
+	<div class="page_section i18n">BadgeConfirmTitle</div>
+	<div class="export_box section_body export_control bscolor2">
+		<a class="do_export hover fscolor3 i18n">BadgeExportBtn</a>
+	</div>
+
+	<!-- this dummy section is for attaching form to the document
+		 and never supposed to be seen by users
+	  -->
+	<div class="page_section dummy_section">Dummy section</div>
+</div>
+
+<div class="factory">
+	<div class="submit_form">
+		<form action="https://tsunkit.net/fleet/" method="post" target="_blank">
+		</form>
+	</div>
+</div>

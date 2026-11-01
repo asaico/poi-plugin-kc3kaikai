@@ -1,0 +1,62 @@
+{
+	"w01y.kancolle-server.com": {
+		"name": "Військово-морський район Йокосука"
+	},
+	"w02k.kancolle-server.com": {
+		"name": "Військово-морський район Куре"
+	},
+	"w03s.kancolle-server.com": {
+		"name": "Військово-морський район Сасебо"
+	},
+	"w04m.kancolle-server.com": {
+		"name": "Військово-морський район Маїзуру"
+	},
+	"w05o.kancolle-server.com": {
+		"name": "Охоронний район Омінато"
+	},
+	"w06t.kancolle-server.com": {
+		"name": "Якірна стоянка Трук"
+	},
+	"w07l.kancolle-server.com": {
+		"name": "Якірна стоянка Лінґґа"
+	},
+	"w08r.kancolle-server.com": {
+		"name": "Військово-морська база Рабаул"
+	},
+	"w09s.kancolle-server.com": {
+		"name": "Якірна стоянка Шортленд"
+	},
+	"w10b.kancolle-server.com": {
+		"name": "Військово-морська база Буїн"
+	},
+	"w11t.kancolle-server.com": {
+		"name": "Якірна стоянка Таві-Таві"
+	},
+	"w12p.kancolle-server.com": {
+		"name": "Якірна стоянка Палау"
+	},
+	"w13b.kancolle-server.com": {
+		"name": "Якірна стоянка Бруней"
+	},
+	"w14h.kancolle-server.com": {
+		"name": "Якірна стоянка Хітокаппу-бей"
+	},
+	"w15p.kancolle-server.com": {
+		"name": "Якірна стоянка Парамушір"
+	},
+	"w16s.kancolle-server.com": {
+		"name": "Якірна стоянка Сукумо-бей"
+	},
+	"w17k.kancolle-server.com": {
+		"name": "Аеродром Каноя"
+	},
+	"w18i.kancolle-server.com": {
+		"name": "Аеродром Іваґава"
+	},
+	"w19s.kancolle-server.com": {
+		"name": "Якірна стоянка Саїкі-бей"
+	},
+	"w20h.kancolle-server.com": {
+		"name": "Якірна стоянка Хашіраджіма"
+	}
+}

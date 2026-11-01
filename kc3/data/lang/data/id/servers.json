@@ -1,0 +1,62 @@
+{
+	"w01y.kancolle-server.com": {
+		"name": "Distrik Angkatan Laut Yokosuka"
+	},
+	"w02k.kancolle-server.com": {
+		"name": "Distrik Angkatan Laut Kure"
+	},
+	"w03s.kancolle-server.com": {
+		"name": "Distrik Angkatan Laut Sasebo"
+	},
+	"w04m.kancolle-server.com": {
+		"name": "Distrik Angkatan Laut Maizuru"
+	},
+	"w05o.kancolle-server.com": {
+		"name": "Distrik Perlindungan Ominato"
+	},
+	"w06t.kancolle-server.com": {
+		"name": "Pelabuhan Truk"
+	},
+	"w07l.kancolle-server.com": {
+		"name": "Pelabuhan Lingga"
+	},
+	"w08r.kancolle-server.com": {
+		"name": "Markas Angkatan Laut Rabaul"
+	},
+	"w09s.kancolle-server.com": {
+		"name": "Pelabuhan Shortland"
+	},
+	"w10b.kancolle-server.com": {
+		"name": "Markas Angkatan Laut Buin"
+	},
+	"w11t.kancolle-server.com": {
+		"name": "Pelabuhan Tawi-Tawi"
+	},
+	"w12p.kancolle-server.com": {
+		"name": "Pelabuhan Palau"
+	},
+	"w13b.kancolle-server.com": {
+		"name": "Pelabuhan Brunei"
+	},
+	"w14h.kancolle-server.com": {
+		"name": "Pelabuhan Teluk Hitokappu"
+	},
+	"w15p.kancolle-server.com": {
+		"name": "Pelabuhan Paramushir"
+	},
+	"w16s.kancolle-server.com": {
+		"name": "Pelabuhan Teluk Sukumo"
+	},
+	"w17k.kancolle-server.com": {
+		"name": "Landasan Udara Kanoya"
+	},
+	"w18i.kancolle-server.com": {
+		"name": "Landasan Udara Iwagawa"
+	},
+	"w19s.kancolle-server.com": {
+		"name": "Pelabuhan Teluk Saiki"
+	},
+	"w20h.kancolle-server.com": {
+		"name": "Pelabuhan Hashirajima"
+	}
+}

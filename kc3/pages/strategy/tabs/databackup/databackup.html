@@ -1,0 +1,100 @@
+<div class="page_title">
+	<span class="i18n">TabSubMenuDataBackup</span>
+	<div class="page_help_btn hover"><span>?</span> <span class="i18n">PageCommonHelpTopics</span></div>
+</div>
+
+<!-- HELP TOPICS -->
+<div class="page_help">
+	<div class="help_q">为什么备份/恢复非常缓慢，或者提示内存溢出错误？</div>
+	<div class="help_a">因为随着长期使用，本地历史数据库存储的记录体积极其庞大，超出了浏览器单进程内存限制。<br/>
+		当 v1 方式遇到该问题时，建议尝试 v2 备份恢复方式。<br/>
+		或者参考开发者提供的外部手动备份方案。
+	</div>
+</div>
+
+<div class="page_padding">
+
+  <div class="dataSelect">
+    <ul>
+        <h3>备份方案 v1</h3>
+        <li><a class="export_data fscolor3 hover">导出数据到文件 (.kc3data / .zip)</a></li>
+        <li>从文件恢复数据 (.kc3data / .zip)</li>
+        <ul style="list-style-type:decimal">
+            <li>
+            请先阅读 <a class = "warningbtn fscolor3 hover">注意事项与警告</a>！
+            <div class="warning">
+              <ul style="list-style-type:roman">
+                <li>导入期间<strong>切勿切换</strong>到其他标签页。</li>
+                <li>导入期间<strong>切勿关闭</strong>窗口。</li>
+                <li><strong>请勿</strong>选择其他非备份格式文件。</li>
+                <li>极大数据文件可能需要数十分钟完成，请保持耐心。</li>
+              </ul>
+            </div>
+            <li>选择备份文件：<input type="file" class="import_file" name="import_file"  accept=".kc3data,.zip" /></li>
+            <li>
+                <div class="action-container">
+                    <a class="overwrite_data fscolor3 hover">覆盖导入数据</a>
+                    <a class="overwrite_data_2 fscolor3 hover">覆盖导入数据 (批量极速模式)</a>
+                </div>
+            </li>
+        </ul>
+
+        <hr />
+        <h3>备份方案 v2 (文件夹同步)</h3>
+        <p>
+            启动 v2 备份时，系统将提示您选择一个备份文件夹，并授权 KC3 写入该文件夹。
+        </p>
+        <li><a class="export_data2 fscolor3 hover">创建全新完整备份</a></li>
+        <li><a class="export_update_data2 fscolor3 hover">增量更新已有备份</a></li>
+        <li><a class="warningbtn fscolor3 hover">从备份文件夹恢复数据</a>
+            <div class="warning">
+                <ul>操作前请确认已关闭所有正在运行的舰娘游戏标签页与监控面板。<br />
+                    此操作将彻底覆盖当前所有 KC3 本地数据！是否继续？
+                    <li><a class="import_data2 fscolor3 hover">确认执行恢复</a></li>
+                    <li><a class="import_data2_2 fscolor3 hover">确认执行恢复 (批量极速模式)</a></li>
+                </ul>
+            </div>
+        </li>
+        <p><div>
+            请先阅读下列说明与 <a class = "warningbtn fscolor3 hover">警告事项</a>！
+            <div class="warning">
+                <ul style="list-style-type:roman">
+                <li>导入期间<strong>切勿切换</strong>标签页。</li>
+                <li>导入期间<strong>切勿关闭</strong>窗口。</li>
+                <li><strong>切勿修改</strong>备份文件夹中的任何文件。</li>
+                <li>大型数据库处理需要时间，请耐心等待。</li>
+                </ul>
+            </div>
+        </div></p>
+        <p>
+            v2 方案是面向现代浏览器设计的更高稳定性备份架构，支持断点增量更新。<br />
+            注：v2 备份文件与 v1 备份文件格式不互通。
+        </p>
+    </ul>
+  </div>
+
+  <div class="processDisplay">
+      <table>
+          <tr>
+              <td class="indicatorColumn">
+                  <div class="expedAkatsuki">
+                      <div>正在处理中，请耐心等待……<br />此过程可能需要较长时间。</div>
+                      <div><strong>在出现“完成”提示前<br />
+                          请勿进行任何操作！！！</strong>
+                      </div>
+                      <img src="../../assets/img/ui/loadingakatsuki.gif" />
+                  </div>
+                  <div class="expedFinished">
+                      <div>晓已完成数据远征归来！结果状态：<span class="errorMessage"></span></div>
+                      <img class="finished" src="../../assets/img/ui/loadedakatsuki.jpg" />
+                      <hr />
+                      <li><a class="gobackbtn fscolor3 hover">确认返回</a></li>
+                  </div>
+              </td>
+              <td class="progressColumn"><div class="processText" >
+              </div></td>
+          </tr>
+      </table>
+  </div>
+
+</div>

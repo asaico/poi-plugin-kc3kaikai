@@ -1,0 +1,135 @@
+<div class="page_title">
+	<span class="i18n">TabSubMenuScorer</span>
+	<div class="page_help_btn hover"><span>?</span> <span class="i18n">PageCommonHelpTopics</span></div>
+</div>
+
+<!-- HELP TOPICS -->
+<div class="page_help">
+	<div class="help_q">远征收益计算器有什么作用？</div>
+	<div class="help_a">
+		<p>您可以根据当前的资源匮乏偏好和预计离开电脑挂机时间（AFK），自动为您计算并筛选出该时间段内综合资源收益最高的远征组合。</p>
+		<p>同时建议参考 <code>远征 &gt; 参考表</code>，以获取更详尽的远征参数与收益分析。</p>
+	</div>
+
+	<div class="help_q">是否扣除了补给消耗？</div>
+	<div class="help_a">
+		<p>是的，计算已精确扣除各远征舰队出击后的油弹补给消耗，以确保最终净收益客观准确。</p>
+	</div>
+
+	<div class="help_q">如何设置资源优先级？</div>
+	<div class="help_a">
+		<p>在“资源优先级”栏目中，通过滑动滑块为油、弹、钢、铝赋予权重（0~10）。权重越高的资源在最终评分中所占比例越大。</p>
+	</div>
+</div>
+
+<div class="controls" id="exped_scorer_control_root">
+	<!-- for world boxes, and presets -->
+	<div class="control_row row1">
+		<div class="control_box preset">
+			<div class="header">
+				预设选择
+			</div>
+			<div class="content">
+				<button type="button" class="btn" data-name="all">全部远征</button>
+				<button type="button" class="btn" data-name="recommended">推荐远征</button>
+				<button type="button" class="btn" data-name="buckets">产出水桶</button>
+				<button type="button" class="btn" data-name="none">清空全选</button>
+			</div>
+		</div>
+		<div class="clear"></div>
+	</div>
+
+	<!-- for priority control, AFK time, fleet number and compute button -->
+	<div class="control_row row2">
+		<div class="control_box resource">
+			<div class="header">
+				资源优先级权重
+			</div>
+			<div class="content">
+				<button type="button" class="btn reset">重置默认</button>
+				<button type="button" class="btn balanced">自动均衡</button>
+				<div class="clear"></div>
+			</div>
+		</div>
+		<div class="control_col">
+			<div class="control_box afktime">
+				<div class="header">
+					挂机时间
+				</div>
+				<div class="content">
+					<input type="text" name="hrs" value="0" /><div>小时</div>
+					<input type="text" name="mins" value="0" /><div>分钟</div>
+				</div>
+			</div>
+			<div class="control_box fleet">
+				<div class="header">
+					可用远征舰队数
+				</div>
+				<div class="content">
+					<label><div class="fleet_radio">
+							<input type="radio" name="fleet_count" value="1"/>
+							1 支
+					</div></label>
+					<label><div class="fleet_radio">
+							<input type="radio" name="fleet_count" value="2"/>
+							2 支
+					</div></label>
+					<label><div class="fleet_radio">
+							<input type="radio" name="fleet_count" value="3"/>
+							3 支
+					</div></label>
+					<div class="clear"></div>
+				</div>
+			</div>
+		</div>
+		<div class="control_box calc">
+			<div class="header">
+				收益计算
+			</div>
+			<div class="content">
+				<button type="button" class="btn calc">开始计算</button>
+			</div>
+		</div>
+		<div class="clear"></div>
+	</div>
+</div>
+<div class="page_padding">
+	<!-- Results Table -->
+	<table class="table table-hover results">
+		<thead>
+			<tr>
+				<th>远征组合</th>
+				<th><img src="../../assets/img/client/fuel.png" /> /小时</th>
+				<th><img src="../../assets/img/client/ammo.png" /> /小时</th>
+				<th><img src="../../assets/img/client/steel.png" /> /小时</th>
+				<th><img src="../../assets/img/client/bauxite.png" /> /小时</th>
+				<th>综合得分</th>
+			</tr>
+		</thead>
+		<tbody>
+
+		</tbody>
+	</table>
+</div>
+
+<div class="factory">
+	<div class="control_box">
+		<div class="header">
+		</div>
+		<div class="content">
+		</div>
+	</div>
+	<div class="resource_box">
+		<img />
+		<div class="view"></div>
+		<input class="slider" />
+	</div>
+	<label class="exped_toggle">
+		<div class="toggle_row">
+			<input type="checkbox"/>
+			<div class="name"></div>
+			<div class="time"></div>
+			<div class="clear"></div>
+		</div>
+	</label>
+</div>

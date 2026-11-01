@@ -1,0 +1,231 @@
+(function(){
+	"use strict";
+
+	KC3StrategyTabs.badge = new KC3StrategyTab("badge");
+
+	KC3StrategyTabs.badge.definition = {
+		tabSelf: KC3StrategyTabs.badge,
+
+		/* INIT
+		   Prepares all data needed
+		   ---------------------------------*/
+		init :function(){
+		},
+
+		/* EXECUTE
+		   Places data onto the interface
+		   ---------------------------------*/
+		execute :function(){
+			var self = this;
+			PlayerManager.loadFleets();
+			KC3ShipManager.load();
+
+			$(".tab_badge .factory").hide();
+
+			$(".export_value", $("#ep_name").parent().parent()).text(PlayerManager.hq.name);
+			$(".export_value", $("#ep_level").parent().parent()).text(PlayerManager.hq.level);
+			$(".export_value", $("#ep_server").parent().parent()).text(PlayerManager.hq.server);
+			$(".export_value", $("#ep_current_fleet").parent().parent()).text(
+				JSON.stringify( PlayerManager.fleets.map(f => ({id:f.fleetId, name:f.name, ships:f.ships})) )
+			);
+			$(".export_value", $("#ep_k2").parent().parent()).text("[动态计算]");
+			$(".export_value", $("#ep_colle").parent().parent()).text(
+				JSON.stringify( Object.keys(KC3ShipManager.list).map(x => KC3ShipManager.list[x].masterId) )
+			);
+			$(".export_value", $("#ep_furniture").parent().parent()).text(
+				JSON.stringify( PlayerManager.hq.furniture )
+			);
+
+			$(".tab_badge .export_parts input").on("click", function () {
+				// on every option change we clear exported results
+				// in case the exported data has or don't have some intended fields
+				$(".tab_badge .export_result").empty();
+			});
+
+			$(".tab_badge .export_method input").change( function() {
+				// adjust text accordingly
+				var v = $(this).val();
+
+				$(".export_method .desc").empty();
+
+				function mkText(text) {
+					$("<div />")
+						.text(text)
+						.appendTo(".export_method .desc");
+				}
+
+				if (v === 'shiplist') {
+					mkText("使用当前拥有的舰娘列表数据。请注意：之前曾经拥有但已被解体、近代化改修消耗或沉没的舰娘将不会显示。如果您希望展示包括过去所有拥有过的舰娘，请选择【游戏内图鉴】选项。");
+				} else {
+					mkText("使用游戏内图鉴/图册数据。这将导出您在过去拥有过的所有舰娘（包括曾拥有但已解体或改修消耗的舰娘）。注意：这需要您先在游戏内翻阅图鉴主页面以便收集数据。您只需要翻阅图鉴主页面（无需点击子页面），且无需等待全部图片加载完成。");
+
+					mkText("图鉴数据状态：");
+					const pb = PictureBook.load();
+					if (pb.ship) {
+						const locale = KC3Translation.getLocale();
+						for (const i in pb.ship) {
+							var t = "第 " + i + " 卷：";
+							if (pb.ship[i] && Array.isArray(pb.ship[i].ids)) {
+								t = t + "最近更新于 " + new Date(pb.ship[i].timestamp)
+									.format("fullDateTime", false, locale);
+							} else {
+								t = t + "数据缺失";
+							}
+							mkText(t);
+						}
+					} else {
+						mkText("暂无图鉴数据");
+					}
+					mkText("刷新此页面可更新状态。");
+				}
+
+			});
+			$("#radio_sl").prop("checked",true).trigger('change');
+
+			$(".tab_badge .export_control a").on("click", function() {
+				var v = $(".tab_badge .export_method input:checked").val();
+				$(".tab_badge .export_result").empty();
+
+				function mkText(text) {
+					$("<div />")
+						.text(text)
+						.appendTo(".tab_badge .export_result");
+				}
+
+				var result =
+					v === 'shiplist'
+					? self.exportFromShipList()
+					: v === 'picturebook'
+					? self.exportFromPictureBook()
+					: {};
+
+				result = $.extend(
+					result,
+					self.exportTtkInfo(),
+					self.exportFleetInfo());
+
+				// the name is a bit confusing, but here this "submitBtn" acts like an agent
+				// that allows us to construct and submit POST requests.
+				var submitBtn = $(".tab_badge .factory .submit_form").clone();
+				var formPart = $("form", submitBtn);
+				function encodeVal(d) {
+					return typeof(d) === "object"?JSON.stringify(d):d;
+				}
+
+				var resultPost = {};
+				function checkLabel(sel) {
+					return $(sel).is(":checked");
+				}
+
+				if (checkLabel("#ep_name")) {
+					resultPost.ttkName = result.ttkName;
+				}
+				if (checkLabel("#ep_level")) {
+					resultPost.ttkLvl = result.ttkLvl;
+				}
+				if (checkLabel("#ep_server")) {
+					resultPost.ttkServer = result.ttkServer;
+				}
+				if (checkLabel("#ep_current_fleet")) {
+					resultPost.fleet = result.fleet;
+				}
+				if (checkLabel("#ep_k2") || checkLabel("#ep_colle")) {
+					resultPost.ships = result.ships;
+				}
+				if (checkLabel("#ep_k2")) {
+					resultPost.k2Flag = "on";
+				}
+				if (checkLabel("#ep_colle")) {
+					resultPost.colleFlag = "on";
+				}
+				if (checkLabel("#ep_furniture")) {
+					resultPost.furniture = result.furniture;
+				}
+
+				$.each(resultPost, function(k,v) {
+					resultPost[k] = encodeVal(v);
+					$("<input type='hidden' />")
+						.attr("name", k)
+						.attr("value", encodeVal(v))
+						.appendTo( formPart );
+				});
+
+				var lang = $('input[name=lang]:checked', "#lang").val()
+					|| $('#radio_en', "#lang").val();
+				formPart.attr("action", "https://tsunkit.net/fleet/post?lang=" + lang);
+				// starting from chrome 56, a form needs to be attached to document
+				// for the submit action to work. see https://github.com/KC3Kai/KC3Kai/issues/1781
+				$(".tab_badge .page_section.dummy_section")
+					.empty()
+					.append( formPart );
+				formPart.submit();
+			});
+
+			// select language based on user preference
+			var supportedLang = ({
+				"en": "en",
+				"jp": "jp",
+				"scn": "cn",
+				"tcn": "tw",
+				"tcn-yue": "tw",
+			})[ConfigManager.language] || "en";
+			$("#radio_" + supportedLang, ".export_lang #lang").click();
+		},
+		exportFromIdList: function(ids) {
+			return {
+				ships: ids
+			};
+		},
+		exportFromShipList: function() {
+			KC3ShipManager.load();
+			var ids = [];
+			$.each( KC3ShipManager.list, function(k, ship) {
+				ids.push( ship.masterId );
+			});
+			return this.exportFromIdList(ids);
+		},
+		exportFromPictureBook: function() {
+			var pb = PictureBook.load();
+			var ids = [];
+			$.each(pb.ship, function(v, x) {
+				ids.push( ...x.ids );
+			});
+			return this.exportFromIdList(ids);
+		},
+		exportFleetInfo: function() {
+			PlayerManager.loadFleets();
+			var allFleetInfo = [];
+			var i,j;
+			for (i=0; i<4;++i) {
+				var fleetInfo = [];
+				var fleet = PlayerManager.fleets[i];
+				for (j=0;j<6;++j) {
+					if (fleet && fleet.ships[j] !== -1) {
+						var ship = KC3ShipManager.get(fleet.ships[j]);
+						fleetInfo.push( {lvl: ship.level,
+										 id: ship.masterId
+										} );
+
+					} else {
+						fleetInfo.push( null );
+					}
+				}
+				allFleetInfo.push( fleetInfo );
+			}
+
+			// console.log( allFleetInfo );
+			return {
+				fleet: allFleetInfo
+			};
+		},
+		exportTtkInfo: function() {
+			var result = {};
+			result.ttkLvl = PlayerManager.hq.level;
+			result.ttkName = PlayerManager.hq.name;
+			result.ttkServer = PlayerManager.hq.server;
+			result.furniture = PlayerManager.hq.furniture;
+			return result;
+		}
+	};
+
+})();

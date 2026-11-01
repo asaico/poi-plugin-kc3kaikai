@@ -1,0 +1,62 @@
+{
+	"w01y.kancolle-server.com": {
+		"name": "District Naval Yokosuka"
+	},
+	"w02k.kancolle-server.com": {
+		"name": "District Naval Kure"
+	},
+	"w03s.kancolle-server.com": {
+		"name": "District Naval Sasebo"
+	},
+	"w04m.kancolle-server.com": {
+		"name": "District Naval Maizuru"
+	},
+	"w05o.kancolle-server.com": {
+		"name": "Garde Côtière Ominato"
+	},
+	"w06t.kancolle-server.com": {
+		"name": "Ancrage Truk"
+	},
+	"w07l.kancolle-server.com": {
+		"name": "Ancrage Lingga"
+	},
+	"w08r.kancolle-server.com": {
+		"name": "Base Navale Rabaul"
+	},
+	"w09s.kancolle-server.com": {
+		"name": "Ancrage Shortland"
+	},
+	"w10b.kancolle-server.com": {
+		"name": "Base Navale Buin"
+	},
+	"w11t.kancolle-server.com": {
+		"name": "Ancrage Tawi-Tawi"
+	},
+	"w12p.kancolle-server.com": {
+		"name": "Ancrage Palau"
+	},
+	"w13b.kancolle-server.com": {
+		"name": "Ancrage Brunei"
+	},
+	"w14h.kancolle-server.com": {
+		"name": "Ancrage de la Baie Hitokappu"
+	},
+	"w15p.kancolle-server.com": {
+		"name": "Ancrage Paramushir"
+	},
+	"w16s.kancolle-server.com": {
+		"name": "Ancrage de la Baie Sukumo"
+	},
+	"w17k.kancolle-server.com": {
+		"name": "Aérodrome Kanoya"
+	},
+	"w18i.kancolle-server.com": {
+		"name": "Aérodrome Iwagawa"
+	},
+	"w19s.kancolle-server.com": {
+		"name": "Ancrage de la Baie Saiki"
+	},
+	"w20h.kancolle-server.com": {
+		"name": "Ancrage Hashirajima"
+	}
+}
