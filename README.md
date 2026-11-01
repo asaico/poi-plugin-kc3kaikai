@@ -1,7 +1,8 @@
 # KC3改改 (poi-plugin-kc3kaikai)
 
+[![npm version](https://img.shields.io/npm/v/poi-plugin-kc3kaikai.svg)](https://www.npmjs.com/package/poi-plugin-kc3kaikai)
+[![poi plugin](https://img.shields.io/badge/poi-plugin-48bb78.svg)](https://poi.moe)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![poi plugin](https://img.shields.io/badge/poi-plugin-48bb78.svg)](https://poi.io)
 [![KC3Kai Core](https://img.shields.io/badge/KC3Kai%20Core-35.8.2-63b3ed.svg)](https://github.com/KC3Kai/KC3Kai)
 
 《舰队Collection》经典辅助工具 **KC3改 (KC3Kai)** 的 POI 桌面端全功能深度移植插件。
