@@ -14,7 +14,7 @@
 ## 👥 作者与鸣谢
 
 * **KC3改 原作团队**：[KC3Kai Development Team](https://github.com/KC3Kai/KC3Kai)
-* **POI 移植与适配**：[泉浅漪 (88lin)](https://github.com/88lin)
+* **POI 移植与适配**：[泉浅漪 (asaico)](https://github.com/asaico)
 
 ---
 
@@ -53,7 +53,7 @@ poi-plugin-kc3kaikai
 ### 方式 2：本地源码手动安装（开发者）
 克隆本仓库并软链接至 POI 插件目录：
 ```bash
-git clone https://github.com/88lin/poi-plugin-kc3kaikai.git
+git clone https://github.com/asaico/poi-plugin-kc3kaikai.git
 # macOS 软链接示例
 ln -s "$(pwd)/poi-plugin-kc3kaikai" "$HOME/Library/Application Support/poi/plugins/node_modules/poi-plugin-kc3kaikai"
 ```

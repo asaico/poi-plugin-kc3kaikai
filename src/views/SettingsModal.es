@@ -580,10 +580,10 @@ export class SettingsModal extends Component {
                           </a>
                           <span style={{ color: '#4a5568' }}>/</span>
                           <a
-                            href="https://github.com/88lin"
+                            href="https://github.com/asaico"
                             onClick={(e) => {
                               e.preventDefault();
-                              try { require('electron').shell.openExternal('https://github.com/88lin'); } catch (_) { window.open('https://github.com/88lin'); }
+                              try { require('electron').shell.openExternal('https://github.com/asaico'); } catch (_) { window.open('https://github.com/asaico'); }
                             }}
                             style={{ color: '#68d391', textDecoration: 'none', cursor: 'pointer' }}
                             title="泉浅漪 GitHub 主页"
@@ -595,10 +595,10 @@ export class SettingsModal extends Component {
                       <div style={rowStyle}>
                         <span style={{ color: '#a0aec0' }}>开源主页</span>
                         <a
-                          href="https://github.com/88lin/poi-plugin-kc3kaikai"
+                          href="https://github.com/asaico/poi-plugin-kc3kaikai"
                           onClick={(e) => {
                             e.preventDefault();
-                            try { require('electron').shell.openExternal('https://github.com/88lin/poi-plugin-kc3kaikai'); } catch (_) { window.open('https://github.com/88lin/poi-plugin-kc3kaikai'); }
+                            try { require('electron').shell.openExternal('https://github.com/asaico/poi-plugin-kc3kaikai'); } catch (_) { window.open('https://github.com/asaico/poi-plugin-kc3kaikai'); }
                           }}
                           style={{ color: '#63b3ed', textDecoration: 'none', cursor: 'pointer' }}
                           title="KC3改改 GitHub 开源仓库"

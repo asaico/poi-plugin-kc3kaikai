@@ -9,12 +9,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/88lin/poi-plugin-kc3kaikai.git"
+    "url": "git+https://github.com/asaico/poi-plugin-kc3kaikai.git"
   },
   "bugs": {
-    "url": "https://github.com/88lin/poi-plugin-kc3kaikai/issues"
+    "url": "https://github.com/asaico/poi-plugin-kc3kaikai/issues"
   },
-  "homepage": "https://github.com/88lin/poi-plugin-kc3kaikai#readme",
+  "homepage": "https://github.com/asaico/poi-plugin-kc3kaikai#readme",
   "author": "泉浅漪 & KC3Kai Developers",
   "contributors": [
     {
@@ -23,7 +23,7 @@
     },
     {
       "name": "泉浅漪",
-      "url": "https://github.com/88lin"
+      "url": "https://github.com/asaico"
     }
   ],
   "license": "MIT",
