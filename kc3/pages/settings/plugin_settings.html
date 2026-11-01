@@ -590,7 +590,7 @@
           <div style="display: flex; flex-direction: column; gap: 8px;">
             <div class="setting-row">
               <span style="color: #a0aec0;">插件名称</span>
-              <span style="font-weight: bold; color: #63b3ed;">KC3改改 (1.0.0)</span>
+              <span id="plugin-version-display" style="font-weight: bold; color: #63b3ed;">KC3改改 (1.0.1)</span>
             </div>
             <div class="setting-row">
               <span style="color: #a0aec0;">KC3Kai 核心版本</span>
@@ -877,6 +877,19 @@
       document.getElementById('btn-close-window').addEventListener('click', () => {
         window.close();
       });
+
+      // 动态读取 package.json 版本号保持同步
+      try {
+        fetch('../../../package.json')
+          .then((res) => res.json())
+          .then((pkg) => {
+            if (pkg && pkg.version) {
+              const el = document.getElementById('plugin-version-display');
+              if (el) el.textContent = `KC3改改 (${pkg.version})`;
+            }
+          })
+          .catch(() => {});
+      } catch (_) {}
     })();
   </script>
 </body>

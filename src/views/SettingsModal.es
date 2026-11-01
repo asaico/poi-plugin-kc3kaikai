@@ -19,6 +19,12 @@ import {
   IconCompass,
 } from './Icons';
 
+let pluginVersion = '1.0.1';
+try {
+  const pkg = require('../../package.json');
+  if (pkg && pkg.version) pluginVersion = pkg.version;
+} catch (_) {}
+
 export class SettingsModal extends Component {
   constructor(props) {
     super(props);
@@ -554,7 +560,7 @@ export class SettingsModal extends Component {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                       <div style={rowStyle}>
                         <span style={{ color: '#a0aec0' }}>插件名称</span>
-                        <span style={{ fontWeight: 'bold', color: '#63b3ed' }}>KC3改改 (1.0.0)</span>
+                        <span style={{ fontWeight: 'bold', color: '#63b3ed' }}>{`KC3改改 (${pluginVersion})`}</span>
                       </div>
                       <div style={rowStyle}>
                         <span style={{ color: '#a0aec0' }}>KC3Kai 核心版本</span>

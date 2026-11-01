@@ -1,6 +1,6 @@
 {
   "name": "poi-plugin-kc3kaikai",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "KC3改改 (KC3KaiKai) - 舰队Collection POI 全功能助手插件：夏色/紫/月光/极简面板、50+标签页完整战略室、战斗预报、大破拦截",
   "main": "index.es",
   "scripts": {
