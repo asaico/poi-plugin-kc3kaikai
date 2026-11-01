@@ -228,6 +228,21 @@ Listens to network history and triggers callback if game events happen
 		Argument HAR see: https://developer.chrome.com/extensions/devtools_network#type-Request
 		------------------------------------------*/
 		received : function(har){
+			if (!har) return;
+			const packetId = har.id || har.harId;
+			if (packetId) {
+				if (!KC3Network.processedHarIds) {
+					KC3Network.processedHarIds = new Set();
+				}
+				if (KC3Network.processedHarIds.has(packetId)) {
+					return;
+				}
+				KC3Network.processedHarIds.add(packetId);
+				if (KC3Network.processedHarIds.size > 1000) {
+					const oldest = KC3Network.processedHarIds.values().next().value;
+					KC3Network.processedHarIds.delete(oldest);
+				}
+			}
 			const {requestUrl, urlPath} = KC3Network.parseRequestUrl(har);
 			// If request is an API Call
 			if(requestUrl.indexOf("/kcsapi/") > -1){

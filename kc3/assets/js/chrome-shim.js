@@ -26,6 +26,25 @@
   const notificationCloseListeners = new Set();
   const storageChangeListeners = new Set();
 
+  // HAR 去重集合，严格保证每个网络请求包在当前窗口中只触发一次监听回调
+  const processedHarIds = new Set();
+  const MAX_PROCESSED_HAR_IDS = 1000;
+
+  function isDuplicateHar(har) {
+    if (!har) return true;
+    const id = har.id || har.harId || (har.request ? `${har.request.url}_${har.time || ''}_${har.request.postData ? har.request.postData.text : ''}` : null);
+    if (!id) return false;
+    if (processedHarIds.has(id)) {
+      return true;
+    }
+    processedHarIds.add(id);
+    if (processedHarIds.size > MAX_PROCESSED_HAR_IDS) {
+      const oldest = processedHarIds.values().next().value;
+      processedHarIds.delete(oldest);
+    }
+    return false;
+  }
+
   // 接收来自其他窗口的广播
   if (busChannel) {
     busChannel.onmessage = function(event) {
@@ -50,7 +69,8 @@
           }
         });
       } else if (data.type === 'KC3_NETWORK_HAR') {
-        const { har } = data;
+        const har = data.harData || data.har;
+        if (!har || isDuplicateHar(har)) return;
         networkRequestListeners.forEach((fn) => {
           try {
             fn(har);
@@ -443,6 +463,7 @@
 
     // 辅助方法：触发网络 HAR 请求
     __dispatchHar: function(har) {
+      if (!har || isDuplicateHar(har)) return;
       networkRequestListeners.forEach((fn) => {
         try {
           fn(har);

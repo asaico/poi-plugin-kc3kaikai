@@ -14,6 +14,7 @@ class HarAdapter {
     this.boundPanelReady = this.onPanelReady.bind(this);
     this.lastRequests = new Map(); // path -> request info
     this.hasSyncedInitialState = false;
+    this.seq = 0;
   }
 
   start() {
@@ -117,7 +118,10 @@ class HarAdapter {
 
     const rawResponseText = 'svdata=' + JSON.stringify(wrappedResponse);
 
+    const packetId = `har_${Date.now()}_${++this.seq}_${Math.random().toString(36).substring(2, 8)}`;
     const har = {
+      id: packetId,
+      harId: packetId,
       serverIPAddress: this.serverHost,
       time: 50,
       request: {
@@ -181,7 +185,10 @@ class HarAdapter {
    * 构建声音 / SE / 语音静态资源 HAR 结构
    */
   buildSoundHar(url, size = 1000) {
+    const packetId = `har_snd_${Date.now()}_${++this.seq}_${Math.random().toString(36).substring(2, 8)}`;
     const har = {
+      id: packetId,
+      harId: packetId,
       serverIPAddress: this.serverHost,
       time: 20,
       request: {
@@ -224,10 +231,14 @@ class HarAdapter {
 
   /**
    * 分发 HAR 数据包至 chrome.devtools.network.onRequestFinished
-   * 采用「宿主直接派发 + postMessage 穿透 iframe + BroadcastChannel + 独立浮窗推送」四通道确保 100% 投递
+   * 采用「宿主直接派发 + iframe 互斥通道投递 + 独立窗口同步」机制，严格杜绝双通道同时投递造成重复计数
    */
   dispatchHar(har) {
     if (!har) return;
+    if (!har.id) {
+      har.id = `har_${Date.now()}_${++this.seq}_${Math.random().toString(36).substring(2, 8)}`;
+      har.harId = har.id;
+    }
 
     // 1. 本地直发给本 window 注册的所有监听器
     if (typeof window !== 'undefined' && window.chrome && typeof window.chrome.__dispatchHar === 'function') {
@@ -239,6 +250,8 @@ class HarAdapter {
     }
 
     const serializableHar = {
+      id: har.id,
+      harId: har.harId || har.id,
       serverIPAddress: har.serverIPAddress,
       time: har.time,
       request: har.request,
@@ -252,16 +265,23 @@ class HarAdapter {
       harData: serializableHar,
     };
 
-    // 2. 直接穿透派发给所有 iframe（特别是在 poi 主窗口中嵌入的 DevTools 面板，利用 postMessage 无视 SOP 限制）
+    // 2. 互斥派发给所有 iframe：优先直接调用同源 iframe 的 chrome.__dispatchHar，不可用时降级使用 postMessage
+    // 坚决避免同时 postMessage 和直接调用，导致同一数据包被重复派发 2 次引发计数器异常
     if (typeof document !== 'undefined') {
       try {
         const iframes = document.querySelectorAll('iframe');
         iframes.forEach((iframe) => {
           try {
             if (iframe.contentWindow) {
-              iframe.contentWindow.postMessage(packet, '*');
+              let directDispatched = false;
               if (iframe.contentWindow.chrome && typeof iframe.contentWindow.chrome.__dispatchHar === 'function') {
-                iframe.contentWindow.chrome.__dispatchHar(har);
+                try {
+                  iframe.contentWindow.chrome.__dispatchHar(har);
+                  directDispatched = true;
+                } catch (_) {}
+              }
+              if (!directDispatched) {
+                iframe.contentWindow.postMessage(packet, '*');
               }
             }
           } catch (_) {}

@@ -26,6 +26,25 @@
   const notificationCloseListeners = new Set();
   const storageChangeListeners = new Set();
 
+  // HAR 去重集合，严格保证每个网络请求包在当前窗口中只触发一次监听回调
+  const processedHarIds = new Set();
+  const MAX_PROCESSED_HAR_IDS = 1000;
+
+  function isDuplicateHar(har) {
+    if (!har) return true;
+    const id = har.id || har.harId || (har.request ? `${har.request.url}_${har.time || ''}_${har.request.postData ? har.request.postData.text : ''}` : null);
+    if (!id) return false;
+    if (processedHarIds.has(id)) {
+      return true;
+    }
+    processedHarIds.add(id);
+    if (processedHarIds.size > MAX_PROCESSED_HAR_IDS) {
+      const oldest = processedHarIds.values().next().value;
+      processedHarIds.delete(oldest);
+    }
+    return false;
+  }
+
   function handleIncomingMessage(data, originSource) {
     if (!data || typeof data !== 'object') return;
 
@@ -53,6 +72,7 @@
     } else if (data.type === 'KC3_NETWORK_HAR') {
       const rawHar = data.harData || data.har;
       if (!rawHar) return;
+      if (isDuplicateHar(rawHar)) return;
 
       // 重构完整的 HAR 对象，附加 getContent 方法
       const fullHar = Object.assign({}, rawHar, {
@@ -470,6 +490,7 @@
     // 辅助方法：触发网络 HAR 请求
     __dispatchHar: function(har) {
       if (!har) return;
+      if (isDuplicateHar(har)) return;
 
       // 1. 本地直发给当前 window 注册的所有监听器
       networkRequestListeners.forEach((fn) => {
@@ -482,6 +503,8 @@
 
       // 2. 剥离不可序列化的函数，以便通过 Structured Clone 算法安全传输
       const serializableHar = {
+        id: har.id,
+        harId: har.harId || har.id,
         serverIPAddress: har.serverIPAddress,
         time: har.time,
         request: har.request,
@@ -501,20 +524,25 @@
         }
       }
 
-      // 3. 穿透派发给包含的所有 iframe (postMessage 跨域通行 + 同源直接调用)
+      // 3. 互斥派发给包含的所有 iframe (优先直接调用同源直接调用，不可用时降级使用 postMessage)
       if (typeof document !== 'undefined') {
         try {
           const iframes = document.querySelectorAll('iframe');
           iframes.forEach((iframe) => {
             try {
               if (iframe.contentWindow) {
-                iframe.contentWindow.postMessage({
-                  type: 'KC3_NETWORK_HAR',
-                  harData: serializableHar,
-                }, '*');
-
+                let directDispatched = false;
                 if (iframe.contentWindow.chrome && typeof iframe.contentWindow.chrome.__dispatchHar === 'function') {
-                  iframe.contentWindow.chrome.__dispatchHar(har);
+                  try {
+                    iframe.contentWindow.chrome.__dispatchHar(har);
+                    directDispatched = true;
+                  } catch (_) {}
+                }
+                if (!directDispatched) {
+                  iframe.contentWindow.postMessage({
+                    type: 'KC3_NETWORK_HAR',
+                    harData: serializableHar,
+                  }, '*');
                 }
               }
             } catch (_) {}
