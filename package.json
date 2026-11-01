@@ -5,6 +5,7 @@
   "main": "index.es",
   "scripts": {
     "update:data": "node scripts/update-data.js",
+    "publish:npm": "node scripts/publish-npm.js",
     "pack:check": "npm pack --dry-run"
   },
   "repository": {
