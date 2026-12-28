@@ -647,6 +647,7 @@
 		   Ensures 100% full Simplified Chinese experience across all strategy tabs
 		   ========================================================================= */
 		_observerInitialized: false,
+		_isLocalizing: false,
 
 		initObserver: function() {
 			if (this._observerInitialized || typeof MutationObserver === "undefined" || typeof document === "undefined") return;
@@ -654,7 +655,7 @@
 
 			let debounceTimer = null;
 			const observer = new MutationObserver((mutations) => {
-				if (ConfigManager.language !== "scn") return;
+				if (ConfigManager.language !== "scn" || this._isLocalizing) return;
 				clearTimeout(debounceTimer);
 				debounceTimer = setTimeout(() => {
 					this.autoLocalizeDOM(document.body);
@@ -671,88 +672,93 @@
 		},
 
 		autoLocalizeDOM: function(rootNode = (typeof document !== "undefined" ? document.body : null)) {
-			if (!rootNode || ConfigManager.language !== "scn") return;
-
-			// 1. Traverse all visible text nodes using TreeWalker
-			const walker = document.createTreeWalker(
-				rootNode,
-				NodeFilter.SHOW_TEXT,
-				{
-					acceptNode: function(node) {
-						if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
-						const parent = node.parentElement;
-						if (!parent) return NodeFilter.FILTER_REJECT;
-						const tag = parent.tagName.toLowerCase();
-						if (tag === "script" || tag === "style" || tag === "code" || tag === "pre") {
-							return NodeFilter.FILTER_REJECT;
+			if (!rootNode || ConfigManager.language !== "scn" || this._isLocalizing) return;
+			const hasDict = (key) => Object.prototype.hasOwnProperty.call(this.scnDictionary, key);
+			this._isLocalizing = true;
+			try {
+				// 1. Traverse all visible text nodes using TreeWalker
+				const walker = document.createTreeWalker(
+					rootNode,
+					NodeFilter.SHOW_TEXT,
+					{
+						acceptNode: function(node) {
+							if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+							const parent = node.parentElement;
+							if (!parent) return NodeFilter.FILTER_REJECT;
+							const tag = parent.tagName.toLowerCase();
+							if (tag === "script" || tag === "style" || tag === "code" || tag === "pre") {
+								return NodeFilter.FILTER_REJECT;
+							}
+							return NodeFilter.FILTER_ACCEPT;
 						}
-						return NodeFilter.FILTER_ACCEPT;
+					},
+					false
+				);
+
+				let currentNode;
+				while ((currentNode = walker.nextNode())) {
+					const raw = currentNode.nodeValue;
+					const trimmed = raw.trim();
+					if (!trimmed) continue;
+
+					// Exact dictionary match
+					if (hasDict(trimmed)) {
+						currentNode.nodeValue = raw.replace(trimmed, this.scnDictionary[trimmed]);
+						continue;
 					}
-				},
-				false
-			);
 
-			let currentNode;
-			while ((currentNode = walker.nextNode())) {
-				const raw = currentNode.nodeValue;
-				const trimmed = raw.trim();
-				if (!trimmed) continue;
+					// Pattern replacements
+					let replaced = trimmed;
+					replaced = replaced.replace(/^Vol\.(\d+),\s*Last Update:/i, "第 $1 卷，最后更新：");
+					replaced = replaced.replace(/^Vol\.(\d+),\s*missing/i, "第 $1 卷：数据缺失");
+					replaced = replaced.replace(/^Expedition\s+(\d+)/i, "远征 $1");
+					replaced = replaced.replace(/^World\s+(\d+)-(\d+)/i, "海域 $1-$2");
 
-				// Exact dictionary match
-				if (this.scnDictionary[trimmed]) {
-					currentNode.nodeValue = raw.replace(trimmed, this.scnDictionary[trimmed]);
-					continue;
+					if (replaced !== trimmed) {
+						currentNode.nodeValue = raw.replace(trimmed, replaced);
+					}
+
+					// 自动清除中文后面的括号英文残留 (例如 "提督名称 (Admiral Name)" -> "提督名称")
+					if (currentNode.nodeValue && /[\u4e00-\u9fa5]/.test(currentNode.nodeValue)) {
+						currentNode.nodeValue = currentNode.nodeValue.replace(/([\u4e00-\u9fa5]+)\s*[\(（][a-zA-Z0-9\s\-_\.]+[\)）]/g, "$1");
+					}
 				}
 
-				// Pattern replacements
-				let replaced = trimmed;
-				replaced = replaced.replace(/^Vol\.(\d+),\s*Last Update:/i, "第 $1 卷，最后更新：");
-				replaced = replaced.replace(/^Vol\.(\d+),\s*missing/i, "第 $1 卷：数据缺失");
-				replaced = replaced.replace(/^Expedition\s+(\d+)/i, "远征 $1");
-				replaced = replaced.replace(/^World\s+(\d+)-(\d+)/i, "海域 $1-$2");
+				// 2. Form controls & inputs
+				$(rootNode).find("input[type=button], input[type=submit], button, option").each((_, el) => {
+					const $el = $(el);
+					const val = $el.val();
+					if (val && typeof val === "string" && hasDict(val.trim())) {
+						$el.val(this.scnDictionary[val.trim()]);
+					}
+					const text = $el.text().trim();
+					if (text && hasDict(text)) {
+						$el.text(this.scnDictionary[text]);
+					}
+					// 清除表单元素中的括号英文
+					const curText = $el.text();
+					if (curText && /[\u4e00-\u9fa5]/.test(curText) && /[\(（][a-zA-Z\s\-_]+[\)）]/.test(curText)) {
+						$el.text(curText.replace(/([\u4e00-\u9fa5]+)\s*[\(（][a-zA-Z0-9\s\-_\.]+[\)）]/g, "$1"));
+					}
+				});
 
-				if (replaced !== trimmed) {
-					currentNode.nodeValue = raw.replace(trimmed, replaced);
-				}
+				// 3. Placeholders and Titles
+				$(rootNode).find("[placeholder]").each((_, el) => {
+					const ph = $(el).attr("placeholder");
+					if (ph && hasDict(ph.trim())) {
+						$(el).attr("placeholder", this.scnDictionary[ph.trim()]);
+					}
+				});
 
-				// 自动清除中文后面的括号英文残留 (例如 "提督名称 (Admiral Name)" -> "提督名称")
-				if (currentNode.nodeValue && /[\u4e00-\u9fa5]/.test(currentNode.nodeValue)) {
-					currentNode.nodeValue = currentNode.nodeValue.replace(/([\u4e00-\u9fa5]+)\s*[\(（][a-zA-Z0-9\s\-_\.]+[\)）]/g, "$1");
-				}
+				$(rootNode).find("[title]").each((_, el) => {
+					const ti = $(el).attr("title");
+					if (ti && hasDict(ti.trim())) {
+						$(el).attr("title", this.scnDictionary[ti.trim()]);
+					}
+				});
+			} finally {
+				this._isLocalizing = false;
 			}
-
-			// 2. Form controls & inputs
-			$(rootNode).find("input[type=button], input[type=submit], button, option").each((_, el) => {
-				const $el = $(el);
-				const val = $el.val();
-				if (val && typeof val === "string" && this.scnDictionary[val.trim()]) {
-					$el.val(this.scnDictionary[val.trim()]);
-				}
-				const text = $el.text().trim();
-				if (text && this.scnDictionary[text]) {
-					$el.text(this.scnDictionary[text]);
-				}
-				// 清除表单元素中的括号英文
-				const curText = $el.text();
-				if (curText && /[\u4e00-\u9fa5]/.test(curText) && /[\(（][a-zA-Z\s\-_]+[\)）]/.test(curText)) {
-					$el.text(curText.replace(/([\u4e00-\u9fa5]+)\s*[\(（][a-zA-Z0-9\s\-_\.]+[\)）]/g, "$1"));
-				}
-			});
-
-			// 3. Placeholders and Titles
-			$(rootNode).find("[placeholder]").each((_, el) => {
-				const ph = $(el).attr("placeholder");
-				if (ph && this.scnDictionary[ph.trim()]) {
-					$(el).attr("placeholder", this.scnDictionary[ph.trim()]);
-				}
-			});
-
-			$(rootNode).find("[title]").each((_, el) => {
-				const ti = $(el).attr("title");
-				if (ti && this.scnDictionary[ti.trim()]) {
-					$(el).attr("title", this.scnDictionary[ti.trim()]);
-				}
-			});
 		},
 
 		scnDictionary: {

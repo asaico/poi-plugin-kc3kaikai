@@ -12,8 +12,14 @@
         // as long as pre-processed data has been saved in localStorage
         init: function(masterData) {
             // load stored db if any
-            if (typeof localStorage.remodelDb !== 'undefined')
-                this._db = JSON.parse( localStorage.remodelDb );
+            if (typeof localStorage.remodelDb !== 'undefined') {
+                try {
+                    this._db = JSON.parse( localStorage.remodelDb );
+                } catch (e) {
+                    console.warn("RemodelDb: failed to parse cached db", e);
+                    this._db = null;
+                }
+            }
             var isRaw = false;
             if (!masterData && KC3Master.available) {
                 masterData = KC3Master._raw;
@@ -22,8 +28,12 @@
             if (masterData && this.requireUpdate(masterData, isRaw)) {
                 try {
                     var db = this.mkDb(masterData, isRaw);
-                    localStorage.remodelDb = JSON.stringify(db);
                     this._db = db;
+                    try {
+                        localStorage.remodelDb = JSON.stringify(db);
+                    } catch (storageErr) {
+                        console.warn("RemodelDb: failed to persist db to localStorage", storageErr);
+                    }
                     console.info("RemodelDb: database updated based on", isRaw ? "Master raw" : "api_start2");
                 } catch (e) {
                     console.error("RemodelDb: updating error", e);

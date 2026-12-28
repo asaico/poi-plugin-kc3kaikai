@@ -442,7 +442,7 @@
 	"EquipmentListSortByGameTip": "按照游戏内默认排序",
 	"EquipmentListTotalLabel": "共{0}个{1:equipInfo}",
 	"EquipmentListEquipLabel": "（已装备：{0}，剩余：{1}）",
-	"EquipmentListLbasWorld": "<p align=\"right\">陆航-海域{0}</p>",
+	"EquipmentListLbasWorld": "陆航-海域{0}",
 	"EquipmentListSummaryFooter": "装备共计: {0}个, {1}个未装备, {2}个未锁定{3}",
 	"EquipmentListUseitemLabel": ", {0}个不计入保有数的消耗道具, 当前保有数{1}",
 	"AircraftListPageTitle": "飞机管理",

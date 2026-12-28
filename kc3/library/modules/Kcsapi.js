@@ -77,7 +77,9 @@ Previously known as "Reactor"
 			this["api_get_member/slot_item"](params, { api_data: response.api_data.api_slot_item }, headers);
 			this["api_get_member/unsetslot"](params, { api_data: response.api_data.api_unsetslot }, headers);
 			this["api_get_member/kdock"](params, { api_data: response.api_data.api_kdock }, headers);
-			this["api_get_member/useitem"](params, { api_data: response.api_data.api_useitem }, headers);
+			if (Array.isArray(response.api_data.api_useitem)) {
+				this["api_get_member/useitem"](params, { api_data: response.api_data.api_useitem }, headers);
+			}
 			//this["api_get_member/furniture"](params, { api_data: response.api_data.api_furniture }, headers);
 			PlayerManager.extraSupply = response.api_data.api_extra_supply;
 			// ship type filters settings:
@@ -89,7 +91,9 @@ Previously known as "Reactor"
 		"api_req_member/require_info":function(params, response, headers){
 			this["api_get_member/slot_item"](params, { api_data: response.api_data.api_slot_item }, headers);
 			this["api_get_member/kdock"](params, { api_data: response.api_data.api_kdock }, headers);
-			this["api_get_member/useitem"](params, { api_data: response.api_data.api_useitem }, headers);
+			if (Array.isArray(response.api_data.api_useitem)) {
+				this["api_get_member/useitem"](params, { api_data: response.api_data.api_useitem }, headers);
+			}
 		},
 		
 		/* LogIn Bonus
