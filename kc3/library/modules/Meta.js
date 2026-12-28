@@ -565,7 +565,8 @@ Provides access to data on built-in JSON files
 		shipName :function(jpName, suffixKey = "suffixes", prefixKey = "prefixes", allowId = true){
 			if(this.isAF() && jpName === this.getAF(5)) jpName = this.getAF(6);
 			// Fail-over to byId method if jpName is an integer of ship's master ID
-			if(allowId && Number.isInteger(Number(jpName))) return this.shipNameById(jpName);
+			if(allowId && jpName !== null && jpName !== undefined && jpName !== "" && Number.isInteger(Number(jpName))) return this.shipNameById(jpName);
+			if(typeof jpName !== "string" || !jpName){ return jpName || ""; }
 			// No translation needed for empty ship.json like JP
 			if(this._cache.shipKeys === undefined){
 				this._cache.shipKeys = Object.size(this._ship);
@@ -578,18 +579,24 @@ Provides access to data on built-in JSON files
 				this._cache[jpName] = this._ship[jpName];
 				return this._cache[jpName];
 			}
-			const escapeRegexChars = (s) => (s
-				.replace(/\(/g, "\\(")
-				.replace(/\)/g, "\\)")
-				.replace(/\|/g, "\\|")
-			);
+			const escapeRegexChars = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+			const buildAffixEntries = (map) => Object.keys(map || {}).map(key => ({
+				key,
+				lower: key.toLowerCase(),
+				escaped: escapeRegexChars(key),
+				val: map[key],
+			}));
+			const findAffixEntry = (entries, token) => {
+				const exact = entries.find(e => e.key === token);
+				if(exact) return exact;
+				const lower = token.toLowerCase();
+				return entries.find(e => e.lower === lower);
+			};
 			var root = jpName,
 				combinedPrefixes = [],
-				prefixesMap = this.shipNameAffix(prefixKey),
-				prefixesList = Object.keys(prefixesMap).map(s => escapeRegexChars(s)),
+				prefixEntries = buildAffixEntries(this.shipNameAffix(prefixKey)),
 				combinedSuffixes = [],
-				suffixesMap = this.shipNameAffix(suffixKey),
-				suffixesList = Object.keys(suffixesMap).map(s => escapeRegexChars(s)),
+				suffixEntries = buildAffixEntries(this.shipNameAffix(suffixKey)),
 				occurs = [],
 				replaced = false;
 			/**********************************************
@@ -601,31 +608,35 @@ Provides access to data on built-in JSON files
 			// removing from the replacement table in order to prevent infinite loop.
 			// if there's no match, it'll instantly stop and return the actual value.
 			***********************************************/
-			if(prefixesList.length > 0){
-				while( !!(occurs = (new RegExp(`^(?:${prefixesList.join("|")})`, "i")).exec(root)) ){
-					const firstOccur = occurs[0];
-					root = root.replace(new RegExp(`^${escapeRegexChars(firstOccur)}`, "i"), "");
-					if(prefixesMap[occurs[0]].slice(-1) === "$"){
-						combinedSuffixes.unshift(prefixesMap[firstOccur].slice(0, -1));
-					} else {
-						combinedPrefixes.unshift(prefixesMap[firstOccur]);
-					}
-					prefixesList.splice(prefixesList.indexOf(firstOccur), 1);
-					replaced = true;
+			while(prefixEntries.length > 0 && !!(occurs = (new RegExp(`^(?:${prefixEntries.map(e => e.escaped).join("|")})`, "i")).exec(root))){
+				const firstOccur = occurs[0];
+				const entry = findAffixEntry(prefixEntries, firstOccur);
+				if(!entry || typeof entry.val !== "string") break;
+				const nextRoot = root.replace(new RegExp(`^${escapeRegexChars(firstOccur)}`, "i"), "");
+				if(nextRoot === root) break;
+				root = nextRoot;
+				if(entry.val.slice(-1) === "$"){
+					combinedSuffixes.unshift(entry.val.slice(0, -1));
+				} else {
+					combinedPrefixes.unshift(entry.val);
 				}
+				prefixEntries = prefixEntries.filter(e => e !== entry);
+				replaced = true;
 			}
-			if(suffixesList.length > 0){
-				while( !!(occurs = (new RegExp(`(?:${suffixesList.join("|")})$`,"i")).exec(root)) ){
-					const firstOccur = occurs[0];
-					root = root.replace(new RegExp(`${escapeRegexChars(firstOccur)}$`, "i"), "");
-					if(suffixesMap[firstOccur].slice(0, 1) === "^"){
-						combinedPrefixes.unshift(suffixesMap[firstOccur].slice(1));
-					} else {
-						combinedSuffixes.unshift(suffixesMap[firstOccur]);
-					}
-					suffixesList.splice(suffixesList.indexOf(firstOccur), 1);
-					replaced = true;
+			while(suffixEntries.length > 0 && !!(occurs = (new RegExp(`(?:${suffixEntries.map(e => e.escaped).join("|")})$`, "i")).exec(root))){
+				const firstOccur = occurs[0];
+				const entry = findAffixEntry(suffixEntries, firstOccur);
+				if(!entry || typeof entry.val !== "string") break;
+				const nextRoot = root.replace(new RegExp(`${escapeRegexChars(firstOccur)}$`, "i"), "");
+				if(nextRoot === root) break;
+				root = nextRoot;
+				if(entry.val.slice(0, 1) === "^"){
+					combinedPrefixes.unshift(entry.val.slice(1));
+				} else {
+					combinedSuffixes.unshift(entry.val);
 				}
+				suffixEntries = suffixEntries.filter(e => e !== entry);
+				replaced = true;
 			}
 			if(replaced){
 				// Put combined name into cache
@@ -649,7 +660,8 @@ Provides access to data on built-in JSON files
 			if(byIdMap && mstId > 0 && typeof byIdMap[mstId] === "string"){
 				return byIdMap[mstId];
 			} else {
-				return this.shipName(KC3Master.ship(mstId).api_name, undefined, undefined, false);
+				const shipMst = KC3Master.ship(mstId);
+				return shipMst && shipMst.api_name ? this.shipName(shipMst.api_name, undefined, undefined, false) : "";
 			}
 		},
 		
@@ -912,7 +924,13 @@ Provides access to data on built-in JSON files
 		},
 		
 		server :function(ip){
-			return this._servers[ip] || { name: "Unknown Server", num: 0, ip: ip };
+			if(this._servers[ip]) return this._servers[ip];
+			for(var ctr in this._servers){
+				if(this._servers[ctr] && this._servers[ctr].ip === ip){
+					return this._servers[ctr];
+				}
+			}
+			return { name: "Unknown Server", num: 0, ip: ip };
 		},
 		
 		serverByNum :function(num){

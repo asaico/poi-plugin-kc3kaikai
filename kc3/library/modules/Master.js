@@ -128,8 +128,8 @@ Saves and loads significant data for future use
 				console.warn("Updating remodel table unexpected", e);
 			}
 
-			this.save();
 			this.available = true;
+			this.save();
 
 			// If there was a count before this update, calculate how many new
 			if (beforeCounts) {
@@ -784,7 +784,21 @@ Saves and loads significant data for future use
 		/* Save to localStorage
 		-------------------------------------*/
 		save :function(){
-			localStorage.raw = JSON.stringify(this._raw);
+			try {
+				localStorage.raw = JSON.stringify(this._raw);
+			} catch (e) {
+				// Retry with a shallow copy omitting bulky non-essential tables when localStorage quota is tight
+				try {
+					const trimmed = Object.assign({}, this._raw);
+					["furniture", "furnituregraph", "mapbgm", "bgm", "payitem", "const"].forEach(function(key){
+						delete trimmed[key];
+					});
+					localStorage.raw = JSON.stringify(trimmed);
+					console.warn("KC3Master.save: quota exceeded, saved trimmed master data", e);
+				} catch (retryErr) {
+					console.warn("KC3Master.save: failed to persist master data to localStorage", retryErr);
+				}
+			}
 		},
 
 		/* Load from localStorage

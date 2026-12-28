@@ -332,7 +332,11 @@
 		},
 
 		saveSettings: function () {
-			localStorage.setObject("srGearList", this.settings);
+			try {
+				localStorage.setObject("srGearList", this.settings);
+			} catch (e) {
+				console.warn("Failed to save srGearList settings:", e);
+			}
 		},
 
 		/* Check a ship's equipment slot of an item is equipped
@@ -435,6 +439,17 @@
 				}
 				this.switchTypeAndSort(typeId, undefined, sortMethod);
 			}
+		},
+
+		update :function(pageParams){
+			if(!pageParams || !pageParams[1]) return false;
+			let [typeId, itemId, sortMethod] = pageParams.slice(1);
+			if (this.settings.types[typeId]) {
+				sortMethod = sortMethod || this.settings.types[typeId].sort;
+			}
+			this.switchTypeAndSort(typeId, itemId, sortMethod);
+			if (!itemId) window.scrollTo(0, 0);
+			return true;
 		},
 
 		switchTypeAndSort: function (typeId, itemId, sortMethod) {
@@ -606,20 +621,21 @@
 							.attr("title", getItemList(arranged[i].held).join("\n"));
 					} else {
 						const masterId = item.holder.masterId;
+						const holderName = typeof item.holder.name === "function" ? item.holder.name() : "";
 						holderDiv = $('<div/>', {
 							'class' : 'holder',
 							'html'  :
 								`<img src="${KC3Meta.shipIcon(masterId,"../../assets/img/ui/empty.png")}"/>
-								<font>${item.holder.name()}</font>
+								<font>${holderName}</font>
 								<span>Lv${item.holder.level}</span>
 								<span>x${item.count}</span>`
 						});
 						$("img", holderDiv).addClass("shipiconimg hover")
 							.toggleClass("exslot", !!item.inexslot)
-							.attr("title", `[${masterId}] ${item.holder.name()} #${item.holder.rosterId}\n${getItemList(item.held).join("\n")}`)
+							.attr("title", `[${masterId}] ${holderName} #${item.holder.rosterId}\n${getItemList(item.held).join("\n")}`)
 							.attr("alt", masterId)
 							.on("click", shipClickFunc);
-						$("font", holderDiv).attr("title", `#${rosterId} ${item.holder.name()}${!item.holder.lock ? " \uD83D\uDD13" : ""}`);
+						$("font", holderDiv).attr("title", `#${rosterId} ${holderName}${!item.holder.lock ? " \uD83D\uDD13" : ""}`);
 					}
 					div = div.add(holderDiv);
 				});
@@ -679,7 +695,7 @@
 					if (self.upgrades[day] && Array.isArray(self.upgrades[day][ThisSlotitem.id])) {
 						$("<a></a>").text(Date.getDayName(dayIndex))
 							.attr("title",
-								self.upgrades[day][ThisSlotitem.id].map(shipId => KC3Meta.shipName(shipId)).join(", ")
+								self.upgrades[day][ThisSlotitem.id].map(shipId => KC3Meta.shipName(shipId)).filter(Boolean).join(", ")
 							).attr("href", `#akashi-${day}-${ThisSlotitem.id}`)
 							.toggleClass("sel", dayIndex === dayOfWeek)
 							.appendTo($(".upgradeDays", ItemElem));

@@ -43,6 +43,10 @@
 						.replace(/(src|href)=["']\/assets\//g, '$1="../../assets/')
 						.replace(/url\(\s*["']?\/assets\//g, 'url("../../assets/');
 					callback();
+				},
+				error:function(){
+					self.showError("Failed to load tab: " + self.name);
+					callback();
 				}
 			});
 		}else{
@@ -70,27 +74,33 @@
 			
 		var self = this;
 		this.loadAssets(function(){
-			if(!self.initDone){
-				self.initDone = true;
-				self.definition.init();
-				if(!!self.definition.reload){
-					self.definition.reload();
+			try {
+				if(!self.initDone){
+					self.initDone = true;
+					self.definition.init();
+					if(!!self.definition.reload){
+						self.definition.reload();
+					}
 				}
+				if(!self.error){
+					if(!!forceReload && !!self.definition.reload){
+						self.definition.reload();
+					}
+					self.show();
+					self.definition.execute();
+					if (typeof KC3Translation !== "undefined" && typeof ConfigManager !== "undefined" && ConfigManager.language === "scn") {
+						KC3Translation.autoLocalizeDOM(document.getElementById("contentHtml") || document.body);
+					}
+				}else{
+					$("#contentHtml").text(self.errorMessage);
+				}
+			} catch (err) {
+				console.error("StrategyTab apply error:", self.name, err);
+				$("#contentHtml").text("页面加载异常: " + (err && err.message ? err.message : err));
+			} finally {
+				$("#content").fadeIn(250, function() { $("#contentHtml").fadeIn(250); });
+				KC3StrategyTabs.loading = false;
 			}
-			if(!self.error){
-				if(!!forceReload && !!self.definition.reload){
-					self.definition.reload();
-				}
-				self.show();
-				self.definition.execute();
-				if (typeof KC3Translation !== "undefined" && typeof ConfigManager !== "undefined" && ConfigManager.language === "scn") {
-					KC3Translation.autoLocalizeDOM(document.getElementById("contentHtml") || document.body);
-				}
-			}else{
-				$("#contentHtml").text(self.errorMessage);
-			}
-			$("#content").fadeIn(250, function() { $("#contentHtml").fadeIn(250); });
-			KC3StrategyTabs.loading = false;
 		});
 	};
 	

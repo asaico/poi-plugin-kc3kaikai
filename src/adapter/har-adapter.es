@@ -6,6 +6,8 @@
  */
 import { windowManager } from '../services/window-manager.es';
 
+const KCS_NAME_INITIALS = 'yksmotlrsbtpbhpskish';
+
 class HarAdapter {
   constructor() {
     this.serverHost = '203.104.209.7';
@@ -77,24 +79,88 @@ class HarAdapter {
   }
 
   /**
+   * 动态解析当前游戏服务器域名与协议（兼容 POI Redux info.server 与全局变量）
+   */
+  resolveServerInfo() {
+    let rawHost = '';
+    let serverId = NaN;
+
+    if (typeof window !== 'undefined') {
+      try {
+        const server = typeof window.getStore === 'function' ? (window.getStore('info.server') || {}) : {};
+        if (typeof server.ip === 'string' && server.ip.trim()) {
+          rawHost = server.ip.trim();
+        } else if (typeof window._serverIp === 'string' && window._serverIp.trim()) {
+          rawHost = window._serverIp.trim();
+        }
+        serverId = parseInt(server.id || window._serverId, 10);
+      } catch (_) {}
+    }
+
+    if (rawHost) {
+      try {
+        if (/^https?:\/\//i.test(rawHost)) {
+          rawHost = new URL(rawHost).hostname;
+        } else {
+          rawHost = rawHost.split('/')[0].trim();
+        }
+      } catch (_) {
+        rawHost = rawHost.replace(/^https?:\/\//i, '').split('/')[0].trim();
+      }
+    }
+
+    let host = this.serverHost;
+    if (rawHost && rawHost !== '203.104.209.7') {
+      host = rawHost;
+    } else if (serverId >= 1 && serverId <= KCS_NAME_INITIALS.length) {
+      host = `w${String(serverId).padStart(2, '0')}${KCS_NAME_INITIALS.charAt(serverId - 1)}.kancolle-server.com`;
+    }
+
+    if (host && host !== '203.104.209.7') {
+      this.serverHost = host;
+    }
+
+    const protocol = /\.kancolle-server\.com$/i.test(host) ? 'https:' : 'http:';
+    return { host, protocol };
+  }
+
+  /**
    * 构建标准的 KCSAPI HAR 结构
    */
   buildKcsapiHar(path, method, postBody, responseBody) {
-    // 构造 postData.params
+    // 构造 postData.params（遵循 HAR 1.2 与 Chrome DevTools 行为，键值保持 URL 编码以兼容 KC3 的 split("%2C")）
     const params = [];
     const searchParams = new URLSearchParams();
 
-    if (postBody && typeof postBody === 'object') {
+    const appendParam = (k, v) => {
+      const strKey = String(k);
+      const strVal = v !== undefined && v !== null ? String(v) : '';
+      params.push({
+        name: encodeURIComponent(strKey),
+        value: encodeURIComponent(strVal),
+      });
+      searchParams.append(strKey, strVal);
+    };
+
+    if (typeof postBody === 'string' && postBody.length > 0) {
+      const parsed = new URLSearchParams(postBody);
+      for (const [key, val] of parsed.entries()) {
+        appendParam(key, val);
+      }
+    } else if (postBody && typeof postBody === 'object') {
       for (const [key, val] of Object.entries(postBody)) {
-        const strVal = val !== undefined && val !== null ? String(val) : '';
-        params.push({ name: key, value: strVal });
-        searchParams.append(key, strVal);
+        if (Array.isArray(val)) {
+          val.forEach((item) => appendParam(key, item));
+        } else {
+          appendParam(key, val);
+        }
       }
     }
 
     const postDataText = searchParams.toString();
+    const { host: serverHost, protocol } = this.resolveServerInfo();
     const cleanPath = path.startsWith('/') ? path : '/' + path;
-    const fullUrl = 'http://' + this.serverHost + cleanPath;
+    const fullUrl = `${protocol}//${serverHost}${cleanPath}`;
 
     // 关键：poi 的 responseBody 通常已经解包为 api_data；
     // KC3Kai 的 Request.js 和 Kcsapi.js 严格要求结构必须为：
@@ -122,14 +188,14 @@ class HarAdapter {
     const har = {
       id: packetId,
       harId: packetId,
-      serverIPAddress: this.serverHost,
+      serverIPAddress: serverHost,
       time: 50,
       request: {
         method: method || 'POST',
         url: fullUrl,
         httpVersion: 'HTTP/1.1',
         headers: [
-          { name: 'Host', value: this.serverHost },
+          { name: 'Host', value: serverHost },
           { name: 'Content-Type', value: 'application/x-www-form-urlencoded' },
           { name: 'User-Agent', value: (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : 'poi' },
         ],
@@ -186,17 +252,23 @@ class HarAdapter {
    */
   buildSoundHar(url, size = 1000) {
     const packetId = `har_snd_${Date.now()}_${++this.seq}_${Math.random().toString(36).substring(2, 8)}`;
+    let serverHost = this.resolveServerInfo().host;
+    if (typeof url === 'string' && /^https?:\/\//i.test(url)) {
+      try {
+        serverHost = new URL(url).host;
+      } catch (_) {}
+    }
     const har = {
       id: packetId,
       harId: packetId,
-      serverIPAddress: this.serverHost,
+      serverIPAddress: serverHost,
       time: 20,
       request: {
         method: 'GET',
         url: url,
         httpVersion: 'HTTP/1.1',
         headers: [
-          { name: 'Host', value: this.serverHost },
+          { name: 'Host', value: serverHost },
         ],
         queryString: [],
         cookies: [],
@@ -311,6 +383,9 @@ class HarAdapter {
       // 1. 同步 Master 基础数据（舰娘图鉴、装备图鉴等）
       if (stateConst.$ships && Object.keys(stateConst.$ships).length > 0) {
         console.info('[HarAdapter] Synthesizing initial api_start2/getData from poi store...');
+        const isNonEmpty = (val) => Array.isArray(val)
+          ? val.length > 0
+          : !!(val && typeof val === 'object' && Object.keys(val).length > 0);
         const masterApiData = {
           api_mst_ship: Object.values(stateConst.$ships || {}),
           api_mst_slotitem: Object.values(stateConst.$equips || {}),
@@ -320,13 +395,26 @@ class HarAdapter {
           api_mst_mission: Object.values(stateConst.$missions || {}),
           api_mst_maparea: Object.values(stateConst.$mapareas || {}),
           api_mst_mapinfo: Object.values(stateConst.$maps || {}),
-          api_mst_shipupgrade: Array.isArray(stateConst.$shipUpgrades) ? stateConst.$shipUpgrades : Object.values(stateConst.$shipUpgrades || []),
-          api_mst_shipgraph: Array.isArray(stateConst.$shipgraph) ? stateConst.$shipgraph : Object.values(stateConst.$graphs || []),
-          api_mst_equip_exslot: Array.isArray(stateConst.$exslotEquips) ? stateConst.$exslotEquips : [],
-          api_mst_equip_exslot_ship: Array.isArray(stateConst.$exslotEquipShips) ? stateConst.$exslotEquipShips : [],
-          api_mst_equip_limit_exslot: Array.isArray(stateConst.$exslotEquipLimits) ? stateConst.$exslotEquipLimits : [],
-          api_mst_equip_ship: Array.isArray(stateConst.$equipShip) ? stateConst.$equipShip : [],
+          api_mst_shipgraph: Array.isArray(stateConst.$shipgraph) ? stateConst.$shipgraph : Object.values(stateConst.$graphs || {}),
         };
+        const shipUpgrades = Array.isArray(stateConst.$shipUpgrades)
+          ? stateConst.$shipUpgrades
+          : Object.values(stateConst.$shipUpgrades || []);
+        if (shipUpgrades.length > 0) {
+          masterApiData.api_mst_shipupgrade = shipUpgrades;
+        }
+        if (isNonEmpty(stateConst.$exslotEquips)) {
+          masterApiData.api_mst_equip_exslot = stateConst.$exslotEquips;
+        }
+        if (isNonEmpty(stateConst.$exslotEquipShips)) {
+          masterApiData.api_mst_equip_exslot_ship = stateConst.$exslotEquipShips;
+        }
+        if (isNonEmpty(stateConst.$exslotEquipLimits)) {
+          masterApiData.api_mst_equip_limit_exslot = stateConst.$exslotEquipLimits;
+        }
+        if (isNonEmpty(stateConst.$equipShip)) {
+          masterApiData.api_mst_equip_ship = stateConst.$equipShip;
+        }
 
         // 动态自动继承 POI Store 中所有原生与最新更新的 master 字段，确保伴随游戏更新永不报错
         Object.keys(stateConst).forEach((k) => {
@@ -341,13 +429,28 @@ class HarAdapter {
       // 2. 同步装备库数据（使 KC3GearManager / 制空 / 索敌计算正常工作）
       if (stateInfo.equips && Object.keys(stateInfo.equips).length > 0) {
         console.info('[HarAdapter] Synthesizing initial api_get_member/require_info from poi store...');
+        let useitemList = [];
+        if (Array.isArray(stateInfo.useitems)) {
+          useitemList = stateInfo.useitems.filter(Boolean);
+        } else if (stateInfo.useitems && typeof stateInfo.useitems === 'object') {
+          useitemList = Object.entries(stateInfo.useitems)
+            .map(([idKey, item]) => {
+              if (!item || typeof item !== 'object') return null;
+              const apiId = Number(item.api_id || idKey);
+              if (!apiId) return null;
+              return Object.assign({ api_id: apiId, api_count: 0 }, item, { api_id: apiId });
+            })
+            .filter(Boolean);
+        }
         const requireInfoData = {
           api_slot_item: Object.values(stateInfo.equips || {}),
           api_kdock: Array.isArray(stateInfo.kdocks) ? stateInfo.kdocks : Object.values(stateInfo.kdocks || []),
-          api_useitem: [],
           api_unsetslot: {},
           api_extra_supply: 0,
         };
+        if (useitemList.length > 0) {
+          requireInfoData.api_useitem = useitemList;
+        }
         const requireInfoHar = this.buildKcsapiHar('/kcsapi/api_get_member/require_info', 'POST', {}, requireInfoData);
         this.dispatchHar(requireInfoHar);
       }

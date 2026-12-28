@@ -44,6 +44,12 @@
 		Loads latest player or game data if needed.
 		---------------------------------*/
 		reload() {
+			if (!KC3Master.available) {
+				KC3Master.init();
+			}
+			if (!RemodelDb._db || !RemodelDb._db.upgradeCount) {
+				RemodelDb.init();
+			}
 			PlayerManager.loadConsumables();
 			KC3ShipManager.load();
 			KC3GearManager.load();
@@ -131,6 +137,10 @@
 		}
 
 		prepareShipListFromRemodelDb() {
+			if (!RemodelDb._db || !RemodelDb._db.remodelInfo) {
+				this.shipList.length = 0;
+				return true;
+			}
 			const allRemodelInfo = RemodelDb._db.remodelInfo;
 			this.shipList.length = 0;
 			Object.keys(allRemodelInfo).forEach(key => {
@@ -139,6 +149,7 @@
 					|| remodelInfo.gunmat || remodelInfo.airmat || remodelInfo.armmat
 					|| remodelInfo.boiler || remodelInfo.techmat || remodelInfo.arsenalmat) {
 					const shipMaster = KC3Master.ship(remodelInfo.ship_id_from);
+					if(!shipMaster) return;
 					const shipData = {
 						id: remodelInfo.ship_id_from,
 						masterId: remodelInfo.ship_id_from,
